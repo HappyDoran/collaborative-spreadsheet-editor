@@ -134,11 +134,6 @@ pnpm start              # http://localhost:3000
 <img src="https://img.shields.io/badge/vercel-000000?style=for-the-badge&logo=vercel&logoColor=white">
 </p>
 
-## :calendar: 개발 정보
-
-- **개발 기간**: 2026.10.02 ~ 2026.11.10
-- **개발 인원**: 1명. 구현은 AI Agent(Claude Code, Codex)가 맡고, 구조와 규약과 판단은 사람이 맡았다.
-
 ## :books: 더 읽기
 
 - [개발 문서](docs/DEVELOPMENT.md): 코드 읽는 순서, 폴더 구조, 의사결정 표, 네트워크 확장 설계, 검증
