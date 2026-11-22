@@ -114,7 +114,7 @@ Mac용 엑셀이 Cmd를 쓰므로 Ctrl과 Cmd를 모두 받는다.
 ## 11. 탭 간 전송: BroadcastChannel 직접 연결
 
 - **결정**: `apps/web/src/collab/broadcastProvider.ts`가 BroadcastChannel 하나로 문서 update, awareness update, 합류 인사(state vector 교환)를 주고받는다. 영속은 기존 y-indexeddb.
-- **이유**: 약 80줄로 전부 읽고 설명할 수 있다. 전송 수단만 바꾸면 네트워크 동기화가 되는 구조가 코드에 그대로 드러난다(README T4 절의 근거).
+- **이유**: 약 80줄로 전부 읽고 설명할 수 있다. 전송 수단만 바꾸면 네트워크 동기화가 되는 구조가 코드에 그대로 드러난다(`docs/DEVELOPMENT.md` T4 절의 근거).
 - **검토한 대안**: `y-webrtc`(같은 브라우저 탭끼리는 내부적으로 BroadcastChannel을 쓰지만 P2P·시그널링 기능을 꺼서 써야 하고 동작이 감춰진다), storage 이벤트(문자열만, 용량 제한).
 - **합류 절차**: 새 탭은 IndexedDB를 읽은 뒤 자기 state vector를 방송하고, 기존 탭이 모자란 update와 자기 awareness를 답한다 — 저장 전 변경이 있어도 C1을 만족한다.
 - **탭 종료(C6)**: `pagehide`에서 내 awareness 제거를 방송한다. 방송을 못 하고 죽은 탭은 awareness 만료(30초)로 정리된다.

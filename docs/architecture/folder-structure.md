@@ -1,7 +1,7 @@
 ---
 title: 현재 폴더 구성 스냅샷
 kind: snapshot
-last_verified: 2026-11-07
+last_verified: 2026-11-22
 ---
 
 # 현재 폴더 구성 스냅샷
@@ -14,17 +14,19 @@ last_verified: 2026-11-07
 ├── CLAUDE.md -> AGENTS.md            # Claude용 진입 symlink
 ├── TECH_RULES.md                     # 스택·버전, 상태 소유권, 좌표·동기화·AI 규약, 금지
 ├── DESIGN.md                         # 설계 판단 근거
-├── README.md                         # 배포·체험 순서, 결정과 이유, 네트워크 확장, 실행·검증 명령
+├── README.md                         # 서비스 소개, 배포·체험 순서, 로컬 실행, 결정·네트워크 확장 요약
 ├── LLM_REPORT.md                     # LLM 활용 리포트
 ├── mise.toml                         # node·pnpm 버전 정본
 ├── .vercelignore                     # Vercel CLI 배포 업로드 제외 (로컬 비밀·금칙어·테스트 산출물)
 ├── package.json                      # 루트 스크립트 (dev·test·typecheck·lint·build·check)
 ├── pnpm-workspace.yaml               # apps/*, packages/*
 ├── docs/
+│   ├── DEVELOPMENT.md                # 개발 문서: 읽는 순서, 구조, 결정 상세, 네트워크 확장, 검증 명령
 │   ├── AI_AGENT_HARNESS.md           # Agent 작업 지원 체계 설명
 │   ├── prompts.md                    # 프롬프트 원본 기록
 │   ├── manual-scenarios.md           # 수동 확인 시나리오 (ID·단계·기대 결과)
 │   ├── architecture/folder-structure.md
+│   ├── images/                       # README 화면 캡처 (배포본, 가짜 응답 모드)
 │   └── spec/
 │       ├── requirements.md           # 요구사항 번호 (T·E·C·A·X·D)
 │       └── gap-analysis.md           # 현재 상태, 미결 결정, 백로그

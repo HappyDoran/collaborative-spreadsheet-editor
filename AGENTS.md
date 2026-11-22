@@ -1,7 +1,7 @@
 ---
 title: 저장소 작업 규범
 kind: rule
-last_verified: 2026-11-07
+last_verified: 2026-11-22
 ---
 
 # Collaborative Sheet — 공동 편집 + AI 편집 스프레드시트
@@ -24,7 +24,8 @@ last_verified: 2026-11-07
 | 사실 | 소유 문서 | 갱신을 유발하는 변경 |
 | --- | --- | --- |
 | 고정 스택·버전, 상태 소유권, 좌표·동기화·AI 규약, 구현 금지 | `TECH_RULES.md` | 의존성 추가·버전 변경, 규약 변경, 금지 패턴 추가 |
-| 프로젝트 개요, 실행·검증 명령, 배포 절차, 네트워크 확장 설계, 주요 의사결정 요약 | `README.md` | 기능·명령·검증 절차 변경 |
+| 서비스 소개·주요 기능, 배포 주소·체험 순서, 로컬 실행 명령, 결정·네트워크 확장 요약 (요구사항 D3 필수 절) | `README.md` | 사용자에게 보이는 기능 변경, 실행 명령 변경, 아래 개발 문서의 결정·확장 설계 변경 |
+| 코드 읽는 순서, 공동 편집×AI 결정 상세, 주요 의사결정 표, 네트워크 확장 설계, 검증 명령, 개발 방식 | `docs/DEVELOPMENT.md` | 결정·확장 설계 변경, 검증 명령·절차 변경 |
 | 요구사항 번호(E·C·A·X·T·D) | `docs/spec/requirements.md` | 요구사항 해석 변경 |
 | 요구사항 대비 현재 상태, 보완 백로그와 우선순위, 미결 결정 | `docs/spec/gap-analysis.md` | 백로그 항목 완료, 결정 확정, 재점검 |
 | 설계 판단 근거 (패키지 분리, 상태 소유권, 동기화 방식, 공동 편집×AI 정책) | `DESIGN.md` | 구조 판단 또는 정책 변경 |
@@ -58,7 +59,7 @@ last_verified: 2026-11-07
 | 파일 추가·이동, 리팩토링, 새 패키지 | `.codex/skills/layer-architecture/SKILL.md`, `docs/architecture/folder-structure.md` |
 | 동기화·awareness·undo 변경 | `TECH_RULES.md` 상태 소유권·동기화 절, `DESIGN.md` |
 | AI 편집 흐름 변경 | `TECH_RULES.md` AI 절, `DESIGN.md` 공동 편집×AI 정책 |
-| 기능 착수·완료, 요구사항 상태 반영 | `docs/spec/requirements.md`, `docs/spec/gap-analysis.md`, `README.md`, `.codex/skills/backlog/SKILL.md` |
+| 기능 착수·완료, 요구사항 상태 반영 | `docs/spec/requirements.md`, `docs/spec/gap-analysis.md`, `README.md`, `docs/DEVELOPMENT.md`, `.codex/skills/backlog/SKILL.md` |
 | 요구사항 원문·개정본 수령 | `.codex/skills/spec-intake/SKILL.md` |
 | 완료 보고·커밋 전 검토, 리뷰 요청 | `.codex/skills/change-review/SKILL.md` |
 | 역할을 지정받은 작업 | `.codex/agents/sheet-<역할>.md`, `docs/AI_AGENT_HARNESS.md` 역할 표 |
@@ -77,7 +78,7 @@ last_verified: 2026-11-07
 
 ## 명령어와 로컬 함정
 
-실행·검증 명령의 단일 기준은 `README.md`.
+로컬 실행 명령의 기준은 `README.md`, 검증 명령의 기준은 `docs/DEVELOPMENT.md`.
 
 - Node·pnpm 버전은 `mise.toml`이 정본이다. 셸에 nvm 등 다른 Node가 PATH 앞에 있으면 `mise exec`로도 mise 버전이 가려진다. 명령 전 `node -v`가 `mise.toml`과 같은지 확인한다 — 다르면 Vitest가 `node:util`의 `styleText` 없음으로 시작조차 못 한다.
 - `@sheet/core`는 빌드 산출물 없이 TS 소스로 소비된다 (`transpilePackages`). core에 빌드 단계를 추가하지 않는다.

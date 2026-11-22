@@ -101,5 +101,5 @@ apps/web/src/app      (라우트, api/ 서버 라우트)
 
 ## 8. 검증과 보고
 
-- `README.md` 검증 절의 명령(`pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm check`)을 전부 통과해야 완료다. 런타임 동작 변경은 다중 탭 수동 확인을 병행한다. 계층 선택 기준은 `.codex/skills/test-policy/SKILL.md`.
+- `docs/DEVELOPMENT.md` 검증 절의 명령(`pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm check`)을 전부 통과해야 완료다. 런타임 동작 변경은 다중 탭 수동 확인을 병행한다. 계층 선택 기준은 `.codex/skills/test-policy/SKILL.md`.
 - 브라우저에서 확인하지 못한 동작은 "미검증"으로 명시하고, 가능한 범위(타입·단위 테스트·빌드)까지만 통과로 적는다.
