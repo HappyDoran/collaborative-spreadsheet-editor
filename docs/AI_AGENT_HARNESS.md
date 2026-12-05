@@ -84,14 +84,17 @@ skill은 `.codex/skills/<name>/SKILL.md`, 역할 정의는 `.codex/agents/<name>
 
 | 역할 | agent | 쓰기 범위 | 주 입력 |
 | --- | --- | --- | --- |
-| 기획 | `sheet-planner` | `docs/spec/requirements.md`, `docs/spec/gap-analysis.md` | 사람 결정, 사업 제안 |
+| 기획(사업 포함) | `sheet-planner` | `docs/spec/requirements.md`, `docs/spec/gap-analysis.md` | 사람 결정, 시장·경쟁 조사 |
 | 디자인 | `sheet-designer` | `apps/web/src/app/globals.css`, `apps/web/src/components/*.tsx`의 styled 정의 (디자인 시스템 패키지 없음) | 요구사항의 화면·흐름, `DESIGN.md` 5·10절 |
 | 프론트엔드 | `sheet-frontend` | `apps/web/src/components/`, `apps/web/src/hooks/`, `apps/web/src/stores/`, `apps/web/src/ai/`, `apps/web/src/app/`(`api/` 제외), `apps/web/e2e/` | 완료 조건, core 공개 API |
 | 백엔드 | `sheet-backend` | `packages/sheet-core/src/`(아래 프롬프트 파일 제외), `apps/web/src/collab/`, `apps/web/src/app/api/ai/route.ts` | 요구사항, `TECH_RULES.md` |
 | AI 프롬프트 | `sheet-prompt-engineer` | `apps/web/src/app/api/ai/prompt.ts`, `packages/sheet-core/src/ai/context.ts`·`models.ts`와 각 테스트 | AI 처리 요구, 출력 형식 |
-| 사업 | `sheet-business` | 없음(제안만) | 요구사항, 백로그의 남은 결정 |
 
 `README.md`·`TECH_RULES.md`·`DESIGN.md`·`AGENTS.md`·`docs/manual-scenarios.md`·`LLM_REPORT.md`·`docs/prompts.md`·검사 스크립트 같은 공통 파일은 변경한 역할이 자기 사실만 고치고, 겹치는 변경은 병합 담당이 정리한다. 디자인과 프론트는 같은 컴포넌트 파일을 쓰므로 순서대로 진행한다. 아직 없는 경로는 처음 필요해질 때 만든다.
+
+<!-- board:start -->
+역할 사이의 요청·답은 제품 저장소가 아니라 공유칸 D-Hall(`~/Develop/D-Hall/projects/collaborative-spreadsheet-editor/`)에 둔다. 역할마다 worktree·브랜치가 갈라져 있어도 병합 전에 서로 요청을 볼 수 있게 하기 위해서다. D-Hall 이름은 역할 5종, 병합 담당 `lead`, 공통 저장소 세션 `design-hub`·`template-hub`, 사람 `user`이고 `user`는 사람이 내리는 결정에만 쓴다. 사용법은 각 역할 정의의 「공유칸」 절과 parallel이 소유한다.
+<!-- board:end -->
 
 ## 작업 흐름
 

@@ -38,7 +38,7 @@ last_verified: 2026-11-22
 │   ├── backlog/SKILL.md
 │   ├── spec-intake/SKILL.md
 │   └── parallel/SKILL.md
-├── .codex/agents/sheet-<역할>.md     # canonical 역할 정의 (planner·designer·frontend·backend·prompt-engineer·business)
+├── .codex/agents/sheet-<역할>.md     # canonical 역할 정의 (planner·designer·frontend·backend·prompt-engineer)
 ├── .claude/skills/<name>/SKILL.md -> ../../../.codex/skills/<name>/SKILL.md
 ├── .claude/agents/<name>.md -> ../../.codex/agents/<name>.md
 ├── scripts/check-structure.sh        # 구조·문서·비밀·금칙어 계약 검사
