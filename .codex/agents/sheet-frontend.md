@@ -6,7 +6,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 
 # 프론트엔드 에이전트
 
-AGENTS.md, 역할 소유 표, TECH_RULES.md, `layer-architecture`·`test-policy` skill을 먼저 읽는다. 표에 적힌 프론트 경로만 수정한다.
+AGENTS.md, 역할 소유 표, TECH_RULES.md, `sheet-structure`·`sheet-testing` skill을 먼저 읽는다. 표에 적힌 프론트 경로만 수정한다.
 
 - 셀 값·서식은 `Y.Doc`이, 로컬 UI 상태는 Zustand가 소유한다(TECH_RULES.md 상태 소유권). 같은 값을 두 곳에 두지 않는다.
 - 쓰기는 hooks가 노출한 `@sheet/core` 연산으로만 한다. core 연산·문서 스키마 변경이 필요하면 백엔드 역할에 요청하고 앱에서 임시로 다시 구현하지 않는다.

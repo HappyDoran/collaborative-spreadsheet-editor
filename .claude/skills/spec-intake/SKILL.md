@@ -1,1 +1,0 @@
-../../../.codex/skills/spec-intake/SKILL.md

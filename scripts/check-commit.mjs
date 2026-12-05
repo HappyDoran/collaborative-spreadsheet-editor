@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-// 커밋 규칙 본문: .codex/skills/git-commit/SKILL.md. 제목 형식·작성 주체 태그·본문·AI 트레일러 금지만 기계로 본다.
+// 커밋 규칙 본문: .codex/skills/sheet-commit/SKILL.md. 제목 형식·작성 주체 태그·본문·AI 트레일러 금지만 기계로 본다.
 // git과 같은 주석 문자를 쓰고, commit -v의 scissors 아래 diff는 본문에서 제외한다.
 const configured = spawnSync('git', ['config', 'core.commentChar'], { encoding: 'utf8' }).stdout?.trim();
 const comment = configured?.length === 1 ? configured : '#';

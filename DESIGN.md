@@ -6,7 +6,7 @@ last_verified: 2026-12-05
 
 # 설계 판단 근거
 
-규칙 자체는 `TECH_RULES.md`가, 배치 규칙은 `.codex/skills/layer-architecture/SKILL.md`가 소유한다. 이 문서는 "왜 그렇게 정했는가"와 "언제 다시 볼 것인가"만 적는다. 결정이 확정될 때 절을 추가한다 — 미결 결정은 `docs/spec/gap-analysis.md`에 있다.
+규칙 자체는 `TECH_RULES.md`가, 배치 규칙은 `.codex/skills/sheet-structure/SKILL.md`가 소유한다. 이 문서는 "왜 그렇게 정했는가"와 "언제 다시 볼 것인가"만 적는다. 결정이 확정될 때 절을 추가한다 — 미결 결정은 `docs/spec/gap-analysis.md`에 있다.
 
 ## 1. 패키지 분리: `@sheet/core` + `@sheet/web` (pnpm workspace)
 

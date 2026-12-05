@@ -1,11 +1,18 @@
 ---
-name: layer-architecture
-description: 이 저장소의 패키지·폴더 계층 배치 규칙. 파일을 추가·이동·리팩토링하거나 새 기능(시트 연산, 동기화, AI 흐름, UI 컴포넌트)을 만들 때 어느 패키지·폴더에 두고 무엇을 import해도 되는지 판단하는 데 사용한다.
+name: sheet-structure
+description: 파일·workspace·패키지를 추가하거나 옮기고 import·의존 경계를 바꿀 때 적용한다. 새 기능(시트 연산, 동기화, AI 흐름, UI 컴포넌트)을 어느 패키지·폴더에 두고 무엇을 import해도 되는지 판단한다.
 ---
 
-# 계층 배치 규칙
+# sheet-structure
 
 폴더 경계가 곧 "무엇을 알아도 되는가"의 경계다. 채택 근거는 `DESIGN.md`, 현재 스냅샷은 `docs/architecture/folder-structure.md`. 이 skill은 안정적인 배치·의존 규칙만 소유한다.
+
+## 절차
+
+1. `TECH_RULES.md` 6절 책임 표와 아래 계층 표를 읽고 기존 책임에 배치할 수 있는지 먼저 판단한다.
+2. 앱 간 참조, workspace 밖 상대경로, 다른 패키지 src 직접 참조를 만들지 않는다. package exports로만 소비한다(`@sheet/core`는 `.`만 공개).
+3. 새 workspace는 `structure.config.mjs`의 그래프, `TECH_RULES.md` 책임 표, `docs/AI_AGENT_HARNESS.md` 역할 소유 표를 같은 변경에서 함께 추가한다.
+4. 구조 검사(`pnpm structure:check`)와 영향받는 타입 검사를 실행한다. 검사가 잡지 못하는 의미 위반(간접 참조, 책임 혼합)은 리뷰에서 본다.
 
 ## 계층과 의존 방향
 
@@ -23,7 +30,7 @@ app  →  components  →  hooks  →  stores · collab · ai  →  @sheet/core
 | `apps/web/src/components/` | 표시와 입력. 쓰기는 hooks가 노출한 core 연산 호출로만 | `react`, `styled-components`, `hooks/`, `stores/`, `@sheet/core` | `yjs`, `collab/` 직접 |
 | `apps/web/src/app/` | 라우트·레이아웃, `api/` 서버 라우트 | 페이지: `components/`. `api/`: `@sheet/core`, LLM SDK | `api/`에서 `components/`·`stores/`·`collab/`·`hooks/` |
 
-- 위 규칙은 `scripts/check-structure.sh`가 grep으로 검사한다. 간접 참조·의미 위반(예: hooks 안에서 transaction 없이 쓰기)은 리뷰에서 본다.
+- 위 import 금지는 `structure.config.mjs`의 `importRules`·`contentRules`로 옮겨 `scripts/check-structure.mjs`가 검사한다(import는 TypeScript 구문 트리로, 전역 사용은 정규식으로). 간접 참조·의미 위반(예: hooks 안에서 transaction 없이 쓰기)은 리뷰에서 본다.
 
 ## 무엇을 어디에 두는가
 
