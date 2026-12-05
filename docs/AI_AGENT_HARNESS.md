@@ -1,7 +1,7 @@
 ---
 title: AI Agent 작업 지원 체계
 kind: design
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 ---
 
 # AI Agent 작업 지원 체계
@@ -22,7 +22,8 @@ last_verified: 2026-12-05
   → pnpm test · typecheck · lint · check + 다중 탭 수동 확인
   → LLM 제안 기각·수정 사례를 LLM_REPORT.md에 즉시 기록
   → change-review로 diff·소유 문서·검증 보고 검토
-  → 커밋 본문에 결정 이유와 검증 증거 보존
+  → 커밋 본문에 결정 이유와 검증 증거 보존 (Git hooks가 pnpm check와 커밋 규칙 검사)
+  → NEXT_SESSION.md에 다음 순서 기록
   → 다음 세션이 갱신된 현재 사실에서 다시 시작
 ```
 
@@ -47,11 +48,11 @@ last_verified: 2026-12-05
 5. 구현되지 않은 문서는 만들지 않고 도입 조건만 둔다.
 6. 구조적 결정의 과거 이유는 커밋 본문이, LLM 기각·수정 이력은 `LLM_REPORT.md`가, 작성 주체는 커밋 제목 태그가 소유한다.
 
-단독 작업·원격 PR 없음이라 CI와 PR 템플릿은 아직 두지 않는다. 도입 조건은 아래 확장 조건 표에 있다.
+사용자 결정(2026-12-05)으로 Git hooks와 PR 템플릿(`.github/PULL_REQUEST_TEMPLATE.md`)을 둔다. CI는 아직 두지 않으며 도입 조건은 아래 확장 조건 표에 있다.
 
 ## 권위와 사실 판정 순서
 
-1. 실행 가능한 계약 — 소스 코드, `package.json`·`mise.toml`·`tsconfig.json`, `scripts/check-structure.sh`.
+1. 실행 가능한 계약 — 소스 코드, `package.json`·`mise.toml`·`tsconfig.json`, `scripts/check-structure.sh`, `scripts/check-commit.mjs`.
 2. `TECH_RULES.md`.
 3. `AGENTS.md` 문서 맵의 소유 문서.
 4. `AGENTS.md`의 작업 흐름과 절대 금지.
@@ -66,7 +67,7 @@ Claude  → CLAUDE.md (symlink) → AGENTS.md → .claude/skills/<skill>/SKILL.m
                                           → .claude/agents/<role>.md (symlink) → .codex/agents/<role>.md
 ```
 
-skill은 `.codex/skills/<name>/SKILL.md`, 역할 정의는 `.codex/agents/<name>.md`가 canonical이며 `.claude/` 아래는 symlink만 둔다. 복사본은 두지 않는다. skill·역할은 `name`(디렉터리·파일명과 같음)·`description` frontmatter를, 루트 규범 문서와 `docs/` 아래 문서는 `title`·`kind`·`last_verified` frontmatter를 둔다(대상과 예외는 `AGENTS.md` 문서 추가 규칙). 문서 정책은 별도 skill 없이 `AGENTS.md` 문서 추가 규칙이 소유한다.
+skill은 `.codex/skills/<name>/SKILL.md`, 역할 정의는 `.codex/agents/<name>.md`가 canonical이며 `.claude/` 아래는 symlink만 둔다. 복사본은 두지 않는다. skill·역할은 `name`(디렉터리·파일명과 같음)·`description` frontmatter를, 루트 규범 문서(`NEXT_SESSION.md` 포함, `kind: handoff`)와 `docs/` 아래 문서는 `title`·`kind`·`last_verified` frontmatter를 둔다(대상과 예외는 `AGENTS.md` 문서 추가 규칙). 문서 정책은 별도 skill 없이 `AGENTS.md` 문서 추가 규칙이 소유한다.
 
 | skill | 적용 시점 | 판단 내용 |
 | --- | --- | --- |
@@ -102,6 +103,7 @@ skill은 `.codex/skills/<name>/SKILL.md`, 역할 정의는 `.codex/agents/<name>
 6. **검증.** `pnpm test`·`typecheck`·`lint`·`check`, 런타임 변경 시 다중 탭 매트릭스.
 7. **검토.** `change-review`로 diff·소유 문서·검증 보고를 확인한다.
 8. **커밋.** `git-commit` 규칙. 검증 결과와 미검증 항목을 본문에.
+9. **인계.** 세션을 끝낼 때 `NEXT_SESSION.md`에 다음 순서만 남기고 끝낸 항목은 지운다.
 
 ## 역할 분담: 사람이 뼈대, Agent가 구현
 
@@ -128,9 +130,13 @@ skill은 `.codex/skills/<name>/SKILL.md`, 역할 정의는 `.codex/agents/<name>
 
 검사는 grep 기반이다. 간접 참조, transaction 누락 같은 의미적 위반은 잡지 못한다 — 그것은 `TECH_RULES.md` 금지 표와 리뷰가 담당한다.
 
+### Git hooks
+
+`pnpm install` 때 `prepare`(`scripts/install-hooks.mjs`)가 `core.hooksPath`를 `.githooks`로 설정한다(CI 환경·git 작업 트리 밖에서는 건너뜀). pre-commit은 `pnpm check`를, commit-msg는 `scripts/check-commit.mjs`로 `git-commit` skill의 기계 판정 가능한 규칙(제목 `<type>: <요약> [llm|human|llm+human]`, 비어 있지 않은 본문, `Co-Authored-By`·`Claude-Session` 트레일러 금지)을 검사한다. Merge·Revert·fixup!·squash! 커밋은 제목·본문 형식 검사를 건너뛴다. test·typecheck·lint는 느려 hook에 넣지 않고 `git-commit` 절차가 요구한다.
+
 ### 한계
 
-- CI가 없다. 검사는 로컬에서 실행하며 커밋 전 실행은 `git-commit` skill 절차에 의존한다.
+- CI가 없다. 구조 검사와 커밋 메시지 규칙은 hook이 강제하지만 `--no-verify`로 우회할 수 있고, test·typecheck·lint는 `git-commit` skill 절차에 의존한다.
 - 단위 테스트는 core만 대상이다. hooks·collab·컴포넌트는 다중 탭 수동 확인에 의존한다.
 - `last_verified`는 사람이 적는 날짜이며 만료 검사는 없다.
 - 역할 쓰기 범위 준수와 skill 본문의 의미는 검사하지 않는다 — `change-review` 대상이다.
@@ -141,7 +147,6 @@ skill은 `.codex/skills/<name>/SKILL.md`, 역할 정의는 `.codex/agents/<name>
 
 | 후보 | 도입 조건 | 기대 효과 |
 | --- | --- | --- |
-| pre-commit hook | 구조 검사를 빼먹은 커밋이 두 번 이상 | 검사 강제 |
 | CI (test + typecheck + lint + check) | 원격 저장소에서 PR 리뷰 시작 | merge 전 기계 검사 |
 | ADR | 같은 결정이 두 번 이상 번복 | 대안·rollback 조건 보존 |
 | 새 skill (예: 동기화 규약) | `TECH_RULES.md` 한 절이 절차를 포함할 만큼 커질 때 | 규약과 절차 분리 |

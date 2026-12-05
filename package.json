@@ -13,6 +13,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "check": "scripts/check-structure.sh",
-    "e2e": "pnpm --filter @sheet/web e2e"
+    "e2e": "pnpm --filter @sheet/web e2e",
+    "prepare": "node scripts/install-hooks.mjs"
   }
 }

@@ -1,7 +1,7 @@
 ---
 title: 저장소 작업 규범
 kind: rule
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 ---
 
 # Collaborative Sheet — 공동 편집 + AI 편집 스프레드시트
@@ -12,7 +12,7 @@ last_verified: 2026-12-05
 
 ## 권위 순서 (충돌 시 위가 이긴다)
 
-1. 실행 가능한 계약 — 소스 코드, `package.json`·`mise.toml`·`tsconfig.json` 설정, `scripts/check-structure.sh`. 문서가 코드와 다르면 코드가 현재 사실이고, 문서를 고친다.
+1. 실행 가능한 계약 — 소스 코드, `package.json`·`mise.toml`·`tsconfig.json` 설정, `scripts/check-structure.sh`, `scripts/check-commit.mjs`(commit-msg hook). 문서가 코드와 다르면 코드가 현재 사실이고, 문서를 고친다.
 2. `TECH_RULES.md` — 고정 스택, 상태 소유권·좌표·동기화 규약, 구현 금지 사항.
 3. 아래 문서 맵의 소유 문서 — 각 사실의 단일 소유자.
 4. 이 문서의 절대 금지·작업 흐름.
@@ -41,15 +41,16 @@ last_verified: 2026-12-05
 | 수동 확인 시나리오 (단계·기대 결과, 자동/수동 구분)와 확인 기록(시나리오 ID별 결과) | `docs/manual-scenarios.md` | 사용자에게 보이는 동작 변경 |
 | LLM 활용 기록 (도구, 역할 구분, 기각·수정 사례, 핵심 프롬프트) | `LLM_REPORT.md` | LLM 제안을 기각·수정한 즉시 |
 | 프롬프트 원본 기록 (잘 된 것·실패한 것과 이유) | `docs/prompts.md` | 결과가 기대와 크게 달랐던 프롬프트, 재사용할 프롬프트 |
-| AI Agent 작업 지원 체계, 역할별 쓰기 범위 | `docs/AI_AGENT_HARNESS.md` | 진입점, 문서 소유권, skill, 역할, 검사 흐름 변경 |
+| AI Agent 작업 지원 체계, 역할별 쓰기 범위, Git hooks·PR 템플릿 | `docs/AI_AGENT_HARNESS.md` | 진입점, 문서 소유권, skill, 역할, 검사 흐름 변경 |
+| 다음 세션에 이어서 할 순서 (상태는 `docs/spec/gap-analysis.md`) | `NEXT_SESSION.md` | 세션 종료 시 다음 할 일 변경 |
 | 구조적 결정의 사유와 검증 결과 | Git 커밋 본문 | 구조 규칙 도입, 예외 승인, 동작 변경 |
 
 문서 추가 규칙 (이 문단이 소유):
 - 같은 사실의 소유자가 위 표에 있으면 새 문서 대신 그 문서를 갱신한다.
 - 새 소유 문서는 현재 코드·검증 증거로 내용을 채울 수 있을 때만 만들고, 만들면 이 표에 한 줄 추가한다. TBD 자리 문서와 빈 디렉터리는 만들지 않는다.
-- 에이전트용 문서(루트 규범 문서, `docs/`)는 `title`, `kind`(`rule|design|guide|snapshot|history|spec`), `last_verified` frontmatter를 둔다. 사람이 읽는 산출 문서(`README.md`, `LLM_REPORT.md`)는 frontmatter를 두지 않는다.
+- 에이전트용 문서(루트 규범 문서, `docs/`)는 `title`, `kind`(`rule|design|guide|snapshot|history|spec|handoff`), `last_verified` frontmatter를 둔다. 사람이 읽는 산출 문서(`README.md`, `LLM_REPORT.md`)는 frontmatter를 두지 않는다.
 - skill은 `name`, `description` frontmatter로 `.codex/skills/<name>/SKILL.md`에 두고 `.claude/skills/<name>/SKILL.md`는 symlink만 둔다. 역할 정의는 `.codex/agents/<name>.md`(frontmatter `name`=파일명)에 두고 `.claude/agents/<name>.md`는 symlink만 둔다.
-- ADR·CI·PR 템플릿은 반복 비용이 생겼을 때 도입한다 (`docs/AI_AGENT_HARNESS.md` 확장 조건).
+- Git hooks와 PR 템플릿은 두고, ADR·CI는 반복 비용이 생겼을 때 도입한다 (`docs/AI_AGENT_HARNESS.md` 확장 조건).
 
 ## 작업 유형별 필독
 
@@ -93,3 +94,4 @@ last_verified: 2026-12-05
 5. 완료 전 `.codex/skills/change-review/SKILL.md`로 diff·소유 문서·검증 보고를 검토한다.
 6. 커밋은 의미 단위. 제목 끝에 작성 주체 `[llm]`/`[human]`/`[llm+human]`을 표기하고 본문에 사유와 검증을 남긴다 (`.codex/skills/git-commit/SKILL.md`).
 7. 완료 보고에는 실행한 검증과 실행하지 못한 검증을 구분해 적는다.
+8. 세션을 끝낼 때 `NEXT_SESSION.md`에 다음 순서만 남기고 끝낸 항목은 지운다.

@@ -1,7 +1,7 @@
 ---
 title: 현재 폴더 구성 스냅샷
 kind: snapshot
-last_verified: 2026-11-22
+last_verified: 2026-12-06
 ---
 
 # 현재 폴더 구성 스냅샷
@@ -16,9 +16,10 @@ last_verified: 2026-11-22
 ├── DESIGN.md                         # 설계 판단 근거
 ├── README.md                         # 서비스 소개, 배포·체험 순서, 로컬 실행, 결정·네트워크 확장 요약
 ├── LLM_REPORT.md                     # LLM 활용 리포트
+├── NEXT_SESSION.md                   # 다음 세션에 이어서 할 순서
 ├── mise.toml                         # node·pnpm 버전 정본
 ├── .vercelignore                     # Vercel CLI 배포 업로드 제외 (로컬 비밀·금칙어·테스트 산출물)
-├── package.json                      # 루트 스크립트 (dev·test·typecheck·lint·build·check)
+├── package.json                      # 루트 스크립트 (dev·test·typecheck·lint·build·check, prepare로 hooks 연결)
 ├── pnpm-workspace.yaml               # apps/*, packages/*
 ├── docs/
 │   ├── DEVELOPMENT.md                # 개발 문서: 읽는 순서, 구조, 결정 상세, 네트워크 확장, 검증 명령
@@ -42,6 +43,10 @@ last_verified: 2026-11-22
 ├── .claude/skills/<name>/SKILL.md -> ../../../.codex/skills/<name>/SKILL.md
 ├── .claude/agents/<name>.md -> ../../.codex/agents/<name>.md
 ├── scripts/check-structure.sh        # 구조·문서·비밀·금칙어 계약 검사
+├── scripts/check-commit.mjs          # 커밋 메시지 규칙 검사 (commit-msg hook)
+├── scripts/install-hooks.mjs         # prepare에서 core.hooksPath를 .githooks로 설정
+├── .githooks/                        # pre-commit(pnpm check), commit-msg
+├── .github/PULL_REQUEST_TEMPLATE.md  # PR 본문 틀
 ├── packages/sheet-core/              # @sheet/core — 순수 도메인, node Vitest
 │   └── src/
 │       ├── index.ts                  # 공개 API 재수출
