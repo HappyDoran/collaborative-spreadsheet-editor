@@ -1,7 +1,7 @@
 ---
 title: 설계 판단 근거
 kind: design
-last_verified: 2026-10-05
+last_verified: 2026-12-05
 ---
 
 # 설계 판단 근거
@@ -45,7 +45,7 @@ last_verified: 2026-10-05
 ## 6. 버전 고정
 
 - Next.js 15.5.16 / React 19.2.8: App Router 안정 기능만 필요하고, 메이저 신기능에 의존하지 않는다. 패치 버전까지 고정해 로컬과 배포 결과를 같게 한다.
-- Node 24.18.1 (Active LTS), pnpm 10.34.6: `mise.toml`로 고정한다. 로컬 셸에 다른 Node가 있어도 저장소 기준 버전이 문서와 설정 한 곳에 있다.
+- Node 24.22.1 (Active LTS), pnpm 10.34.6: `mise.toml`로 고정한다. 로컬 셸에 다른 Node가 있어도 저장소 기준 버전이 문서와 설정 한 곳에 있다.
 
 ## 7. UX 기준: 엑셀 조작 관례
 

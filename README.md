@@ -95,8 +95,8 @@
 필요한 도구는 [mise](https://mise.jdx.dev)(Node와 pnpm 버전 관리)다.
 
 ```bash
-mise install            # mise.toml의 node 24.18.1, pnpm 10.34.6 설치
-node -v                 # v24.18.1 확인 — 다른 Node가 PATH 앞에 있으면 mise 버전이 가려진다
+mise install            # mise.toml의 node 24.22.1, pnpm 10.34.6 설치
+node -v                 # v24.22.1 확인 — 다른 Node가 PATH 앞에 있으면 mise 버전이 가려진다
 pnpm install
 cp apps/web/.env.example apps/web/.env.local   # OPENAI_API_KEY 채우기 (AI 편집용)
 pnpm dev                # http://localhost:3000

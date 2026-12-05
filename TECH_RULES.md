@@ -1,7 +1,7 @@
 ---
 title: 기술 스택과 구현 규칙
 kind: rule
-last_verified: 2026-10-04
+last_verified: 2026-12-05
 ---
 
 # 기술 스택 및 구현 규칙
@@ -12,7 +12,7 @@ last_verified: 2026-10-04
 
 | 영역 | 선택 | 버전 정본 |
 | --- | --- | --- |
-| 런타임 | Node 24.18.1, pnpm 10.34.6 (mise 관리) | `mise.toml`, 루트 `package.json` `packageManager` |
+| 런타임 | Node 24.22.1, pnpm 10.34.6 (mise 관리) | `mise.toml`, 루트 `package.json` `packageManager` |
 | 저장소 | pnpm workspace — `apps/web`, `packages/sheet-core` | `pnpm-workspace.yaml` |
 | 프레임워크 | Next.js 15.5.16 App Router + Turbopack, React 19.2.8 | `apps/web/package.json` |
 | 언어 | TypeScript 5 `strict` (core는 `noUncheckedIndexedAccess` 추가) | 각 패키지 `tsconfig.json` |
