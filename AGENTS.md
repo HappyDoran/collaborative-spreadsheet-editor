@@ -1,7 +1,7 @@
 ---
 title: 저장소 작업 규범
 kind: rule
-last_verified: 2026-11-22
+last_verified: 2026-12-05
 ---
 
 # Collaborative Sheet — 공동 편집 + AI 편집 스프레드시트
@@ -17,7 +17,7 @@ last_verified: 2026-11-22
 3. 아래 문서 맵의 소유 문서 — 각 사실의 단일 소유자.
 4. 이 문서의 절대 금지·작업 흐름.
 
-계약을 바꾸려면 코드와 소유 문서를 같은 커밋에서 함께 바꾼다.
+요구는 `docs/spec/requirements.md`가 정한다. 코드가 요구와 다르면 요구를 낮추지 않고 `docs/spec/gap-analysis.md`에 구현 차이로 남긴다. 계약을 바꾸려면 코드와 소유 문서를 같은 커밋에서 함께 바꾼다.
 
 ## 문서 맵 (사실 하나당 소유 문서 하나)
 
@@ -69,11 +69,11 @@ last_verified: 2026-11-22
 ## 절대 금지 (이 문서가 소유)
 
 - 검증하지 않은 결과를 통과로 보고하지 않는다. 탭 간 동기화·awareness·AI 스트리밍은 브라우저 다중 탭 확인 없이는 "미검증"이다.
-- 파일·브랜치 삭제, 이력 재작성(`push --force`, `reset --hard`)은 사용자 승인 없이 하지 않는다.
+- 파일·브랜치 삭제, 이력 재작성(`push --force`, `reset --hard`), 원격 리소스(배포·외부 서비스 설정) 변경은 사용자 승인 없이 하지 않는다.
 - LLM 제안을 기각·수정한 사례를 몰아 쓰지 않는다 — 발생 즉시 `LLM_REPORT.md`에 추가한다.
 - 커밋 메시지에 `Co-Authored-By`, `Claude-Session` 등 AI 트레일러를 넣지 않는다. 작성 주체는 제목의 `[llm]`/`[human]`/`[llm+human]` 태그로만 표기한다.
 - API 키를 클라이언트 번들(`NEXT_PUBLIC_*`)이나 커밋에 넣지 않는다. 키는 서버 라우트의 환경 변수로만 읽는다.
-- 배포물·저장소에 개인 식별 정보(이름, 이메일, 사진)를 넣지 않는다. 로컬 금칙어 목록 `.private-terms`(gitignore)를 `scripts/check-structure.sh`가 검사한다.
+- 배포물·저장소에 개인 식별 정보(이름, 이메일, 사진), 비공개 요구사항 원문, 로컬 DB를 넣지 않는다. 로컬 금칙어 목록 `.private-terms`(gitignore)를 `scripts/check-structure.sh`가 검사한다.
 - 사용자 문구와 문서는 한국어로 쓴다. 코드 식별자·프레임워크 용어는 원문 유지.
 
 ## 명령어와 로컬 함정

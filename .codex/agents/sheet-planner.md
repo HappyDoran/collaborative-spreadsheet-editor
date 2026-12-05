@@ -1,6 +1,6 @@
 ---
 name: sheet-planner
-description: 기획 역할. 요구사항 번호 해석·단계 범위·완료 조건을 정리하거나 바꾸고, 요청을 역할별 작업으로 나눌 근거를 만들 때 사용한다.
+description: 기획 역할(사업 포함). 요구사항 번호 해석·단계 범위·완료 조건을 정리하거나 바꾸고, 시장·경쟁·가설을 조사하며, 요청을 역할별 작업으로 나눌 근거를 만들 때 사용한다.
 tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 ---
 

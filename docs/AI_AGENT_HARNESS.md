@@ -1,7 +1,7 @@
 ---
 title: AI Agent 작업 지원 체계
 kind: design
-last_verified: 2026-11-07
+last_verified: 2026-12-05
 ---
 
 # AI Agent 작업 지원 체계
@@ -124,7 +124,7 @@ skill은 `.codex/skills/<name>/SKILL.md`, 역할 정의는 `.codex/agents/<name>
 | 진입점 | `CLAUDE.md → AGENTS.md` symlink, `.claude/skills/<n>/SKILL.md → .codex/skills/<n>/SKILL.md`·`.claude/agents/<n>.md → .codex/agents/<n>.md` symlink, skill·역할 frontmatter `name`(디렉터리·파일명)·`description`, 고아 symlink 없음 |
 | 계층 규칙 | core: UI·프레임워크 import와 브라우저 전역 금지, web 별칭 import 금지. `components/`·`stores/`: `yjs` import 금지. `collab/`·`ai/`: React·Zustand·styled-components 금지. `collab/` 밖 `BroadcastChannel`·`indexedDB` 금지. `app/api/`: 클라이언트 계층 import 금지 |
 | 테스트 배치 | 단위 테스트는 core에만, core 모듈마다 `<module>.test.ts` 존재 (진입 index·공유 types 파일 제외). E2E `*.spec.ts`는 `apps/web/e2e/`에만 |
-| 비밀·개인정보 | `NEXT_PUBLIC_*KEY*`·`SECRET`·`TOKEN` 환경 변수 금지, 추적 파일에 `.env` 금지, 로컬 금칙어 목록 `.private-terms`(gitignore)의 단어가 추적 파일에 없는지 |
+| 비밀·개인정보 | `NEXT_PUBLIC_*KEY*`·`SECRET`·`TOKEN` 환경 변수 금지, 추적 파일에 `.env`·`.private/`·로컬 DB(`.db`·`.sqlite`) 금지, 로컬 금칙어 목록 `.private-terms`(gitignore)의 단어가 추적 파일에 없는지 |
 
 검사는 grep 기반이다. 간접 참조, transaction 누락 같은 의미적 위반은 잡지 못한다 — 그것은 `TECH_RULES.md` 금지 표와 리뷰가 담당한다.
 

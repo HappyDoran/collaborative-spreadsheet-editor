@@ -82,6 +82,7 @@ done
 git grep --untracked -I -lE 'NEXT_PUBLIC_[A-Z0-9_]*(KEY|SECRET|TOKEN)' -- '*.ts' '*.tsx' '*.js' '*.mjs' '.env.example' \
   | while read -r f; do err "클라이언트 노출 비밀 환경 변수: $f"; done
 git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$' | while read -r f; do err ".env 파일 추적 금지: $f"; done
+git ls-files | grep -E '(^|/)\.private/|\.(db|sqlite|sqlite3)(-|$)' | while read -r f; do err "비공개 자료·로컬 DB 추적 금지: $f"; done
 if [ -f .private-terms ]; then
   while IFS= read -r term; do
     case "$term" in ''|\#*) continue;; esac
