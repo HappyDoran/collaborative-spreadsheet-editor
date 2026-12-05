@@ -13,7 +13,7 @@ last_verified: 2026-10-03
 ## P1 — 골격과 Agent 작업 지원 체계를 먼저 세우기 (2026-10-02, 착수)
 
 - **프롬프트 요지**: "골격부터 만들되, 기능 구현 전에 Agent 작업 지원 체계를 정해진 순서로 세운다 — 도구 중립 라우터 문서, 사실 하나당 소유 문서, 작업 유형별 skill, 구조 검사 스크립트, LLM 기록 문서. Node(mise)·Next·React 버전을 고정한다."
-- **결과**: 골격 커밋 2개(workspace·Next 앱, core 주소 규약 + 테스트) 뒤에 `AGENTS.md`·`TECH_RULES.md`·`DESIGN.md`·skill 3종·`scripts/check-structure.sh` 생성.
+- **결과**: 골격 커밋 2개(workspace·Next 앱, core 주소 규약 + 테스트) 뒤에 `AGENTS.md`·`TECH_RULES.md`·`DESIGN.md`·skill 3종·구조 검사 스크립트(당시 셸 스크립트, 현재 `scripts/check-structure.mjs`) 생성.
 - **판정**: 잘 됨.
 - **이유**: "무엇을 만들지"보다 "어떤 순서와 경계로 만들지"를 지정해, Agent가 기능 코드보다 규약(상태 소유권, origin 기반 undo, AI 결과 비기록)을 먼저 문서로 고정했다. 이후 세션은 이 규약에서 시작한다.
 

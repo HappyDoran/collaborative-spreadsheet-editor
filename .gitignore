@@ -8,7 +8,7 @@ next-env.d.ts
 !.env.example
 .vercel
 .DS_Store
-# 로컬 전용 금칙어 목록 (scripts/check-structure.sh가 읽는다)
+# 로컬 전용 금칙어 목록 (structure.config.mjs의 privateTermsFile, 구조 검사가 읽는다)
 .private-terms
 # 비공개 요구사항 원문 등 로컬 전용 자료
 .private/

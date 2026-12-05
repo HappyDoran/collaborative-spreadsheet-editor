@@ -68,7 +68,7 @@ last_verified: 2026-12-05
 
 ## 6. 패키지·계층 구조
 
-배치 규칙과 허용 의존 방향은 `.codex/skills/layer-architecture/SKILL.md`, 채택 근거는 `DESIGN.md`가 소유한다. 여기서는 상위 원칙만 못박는다:
+배치 규칙과 허용 의존 방향은 `.codex/skills/sheet-structure/SKILL.md`, 채택 근거는 `DESIGN.md`가 소유한다. 여기서는 상위 원칙만 못박는다:
 
 ```
 @sheet/core (순수 도메인: 주소·범위, 문서 스키마·연산, undo 정책, AI 제안 diff·충돌 판정)
@@ -84,9 +84,16 @@ apps/web/src/app      (라우트, api/ 서버 라우트)
 - core는 React·Next·브라우저 전역을 모른다. node 환경 Vitest에서 그대로 실행된다.
 - UI는 `yjs`를 직접 import하지 않는다. 읽기는 hooks, 쓰기는 core 연산을 거친다.
 
+| workspace | 책임 | 허용하는 내부 의존 |
+|---|---|---|
+| `packages/sheet-core` (`@sheet/core`) | 순수 도메인. 공개 API는 `exports`의 `.`(`packages/sheet-core/src/index.ts`) 하나 | 없음 |
+| `apps/web` (`@sheet/web`) | Next.js 앱: 화면·hooks·store·collab 전송·AI 클라이언트, `app/api/` 서버 라우트 | `@sheet/core` |
+
+허용 그래프와 폴더별 import 금지의 정답은 `structure.config.mjs`, 검사는 `scripts/check-structure.mjs`가 소유한다.
+
 ## 7. 구현 금지 사항
 
-각 금지에는 기술적 이유와 허용 예외를 함께 적는다 — 이유 없는 규칙은 다음 작업자가 되돌린다. 기계 검사 가능한 항목은 `scripts/check-structure.sh`가 잡는다.
+각 금지에는 기술적 이유와 허용 예외를 함께 적는다 — 이유 없는 규칙은 다음 작업자가 되돌린다. 기계 검사 가능한 항목은 `structure.config.mjs`에 적고 `scripts/check-structure.mjs`가 잡는다.
 
 | 금지 | 이유 | 허용 예외 |
 | --- | --- | --- |
@@ -101,5 +108,5 @@ apps/web/src/app      (라우트, api/ 서버 라우트)
 
 ## 8. 검증과 보고
 
-- `docs/DEVELOPMENT.md` 검증 절의 명령(`pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm check`)을 전부 통과해야 완료다. 런타임 동작 변경은 다중 탭 수동 확인을 병행한다. 계층 선택 기준은 `.codex/skills/test-policy/SKILL.md`.
+- `docs/DEVELOPMENT.md` 검증 절의 `pnpm check`(구조 검사·린트·타입·테스트·빌드)를 통과해야 완료다. 런타임 동작 변경은 `pnpm test:e2e`도 통과해야 한다. 런타임 동작 변경은 다중 탭 수동 확인을 병행한다. 계층 선택 기준은 `.codex/skills/sheet-testing/SKILL.md`.
 - 브라우저에서 확인하지 못한 동작은 "미검증"으로 명시하고, 가능한 범위(타입·단위 테스트·빌드)까지만 통과로 적는다.

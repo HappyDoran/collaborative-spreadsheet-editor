@@ -6,7 +6,7 @@ last_verified: 2026-12-06
 
 # 현재 폴더 구성 스냅샷
 
-파일을 추가·이동·삭제하면 이 문서를 같은 커밋에서 갱신한다. 배치 규칙 자체는 `.codex/skills/layer-architecture/SKILL.md`가 소유하고, 규칙 위반은 `scripts/check-structure.sh`가 잡는다. 이 문서는 "지금 무엇이 어디 있는가"만 적는다.
+파일을 추가·이동·삭제하면 이 문서를 같은 커밋에서 갱신한다. 배치 규칙 자체는 `.codex/skills/sheet-structure/SKILL.md`가 소유하고, 규칙 위반은 `scripts/check-structure.mjs`가 `structure.config.mjs` 기준으로 잡는다. 이 문서는 "지금 무엇이 어디 있는가"만 적는다.
 
 ```
 .
@@ -18,8 +18,9 @@ last_verified: 2026-12-06
 ├── LLM_REPORT.md                     # LLM 활용 리포트
 ├── NEXT_SESSION.md                   # 다음 세션에 이어서 할 순서
 ├── mise.toml                         # node·pnpm 버전 정본
+├── .node-version                     # CI·nvm용 Node 버전 (mise.toml과 같은 값)
 ├── .vercelignore                     # Vercel CLI 배포 업로드 제외 (로컬 비밀·금칙어·테스트 산출물)
-├── package.json                      # 루트 스크립트 (dev·test·typecheck·lint·build·check, prepare로 hooks 연결)
+├── package.json                      # 루트 스크립트 (dev·test·typecheck·lint·build·check·structure:check·test:harness·test:e2e, prepare로 hooks 연결)
 ├── pnpm-workspace.yaml               # apps/*, packages/*
 ├── docs/
 │   ├── DEVELOPMENT.md                # 개발 문서: 읽는 순서, 구조, 결정 상세, 네트워크 확장, 검증 명령
@@ -31,22 +32,18 @@ last_verified: 2026-12-06
 │   └── spec/
 │       ├── requirements.md           # 요구사항 번호 (T·E·C·A·X·D)
 │       └── gap-analysis.md           # 현재 상태, 미결 결정, 백로그
-├── .codex/skills/                    # canonical skill (Codex 진입)
-│   ├── layer-architecture/SKILL.md
-│   ├── test-policy/SKILL.md
-│   ├── change-review/SKILL.md
-│   ├── git-commit/SKILL.md
-│   ├── backlog/SKILL.md
-│   ├── spec-intake/SKILL.md
-│   └── parallel/SKILL.md
+├── .codex/skills/sheet-<name>/SKILL.md # canonical skill (structure·testing·doc-policy·review·commit·spec-intake·backlog·parallel)
 ├── .codex/agents/sheet-<역할>.md     # canonical 역할 정의 (planner·designer·frontend·backend·prompt-engineer)
 ├── .claude/skills/<name>/SKILL.md -> ../../../.codex/skills/<name>/SKILL.md
 ├── .claude/agents/<name>.md -> ../../.codex/agents/<name>.md
-├── scripts/check-structure.sh        # 구조·문서·비밀·금칙어 계약 검사
+├── structure.config.mjs              # 구조 검사의 프로젝트별 정답 (의존 그래프·계층 import·금지 파일·금칙어)
+├── scripts/check-structure.mjs       # 구조·문서·비밀·금칙어 계약 검사 (설정 기반)
+├── tests/harness/structure.test.mjs  # 구조 검사 자체의 회귀 테스트
 ├── scripts/check-commit.mjs          # 커밋 메시지 규칙 검사 (commit-msg hook)
 ├── scripts/install-hooks.mjs         # prepare에서 core.hooksPath를 .githooks로 설정
-├── .githooks/                        # pre-commit(pnpm check), commit-msg
+├── .githooks/                        # pre-commit(구조 검사·harness 테스트), commit-msg
 ├── .github/PULL_REQUEST_TEMPLATE.md  # PR 본문 틀
+├── .github/workflows/validate.yml    # CI: pnpm check + E2E
 ├── packages/sheet-core/              # @sheet/core — 순수 도메인, node Vitest
 │   └── src/
 │       ├── index.ts                  # 공개 API 재수출

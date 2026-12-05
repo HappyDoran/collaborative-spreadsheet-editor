@@ -59,7 +59,7 @@ last_verified: 2026-11-22
 | AI는 OpenAI 직접 연결, 셀 단위 스트리밍 (13절) | 사용 한도를 OpenAI Console 한 곳에서 건다(선불 소액, 자동 충전 끔, 권한 제한 키). 완성된 셀만 한 칸씩 도착해서 반쯤 써진 값이 보이지 않는다. 모델은 허용 목록의 3개만 쓴다. 공개 링크에서 누구나 비싼 모델을 부를 수 없게 하려는 것이다 | Vercel AI Gateway, OpenRouter. 이 규모에서는 이점이 없고 거치는 곳만 하나 늘어난다 |
 | AI 제안은 내 탭의 초안, 전체를 한 번에 적용 (13절) | 확정되지 않은 값이 시트나 다른 탭에 섞이지 않는다. 적용은 transaction 하나라 실행 취소 한 번으로 되돌린다 | 셀별 수락·거절. 결정하는 곳이 두 군데가 되어 처음 보는 사용자에게 복잡했다. 넣었다가 걷어냈다 |
 | 가짜 응답 모드 (13절) | 자동 테스트가 크레딧을 쓰지 않고, 매번 같은 결과로 스트리밍·중지·실패를 시험할 수 있다 | 실제 API로 테스트. 비용이 들고 결과가 흔들린다 |
-| 검증은 core 단위 테스트와 여러 탭 E2E (`.codex/skills/test-policy/SKILL.md`) | 탭 간 동기화, 키보드, 클립보드 문제는 실제 브라우저에서만 드러난다. Playwright에서는 한 컨텍스트 안의 여러 페이지가 "같은 브라우저의 탭"이 된다 | 컴포넌트 단위 테스트. 탭 사이에서 생기는 결함을 못 잡는다 |
+| 검증은 core 단위 테스트와 여러 탭 E2E (`.codex/skills/sheet-testing/SKILL.md`) | 탭 간 동기화, 키보드, 클립보드 문제는 실제 브라우저에서만 드러난다. Playwright에서는 한 컨텍스트 안의 여러 페이지가 "같은 브라우저의 탭"이 된다 | 컴포넌트 단위 테스트. 탭 사이에서 생기는 결함을 못 잡는다 |
 
 기능 범위는 명세의 "적은 기능을 완성도 있게"에 맞췄다. 수식 계산, 행·열 삽입과 크기 조절, 여러 시트는 넣지 않았다. 셀 병합은 엑셀의 "병합하고 가운데 맞춤"만 넣었다(`DESIGN.md` 8절). 시트는 100행 × 26열로 고정했다(9절).
 
@@ -80,14 +80,16 @@ last_verified: 2026-11-22
 
 | 명령 | 내용 |
 | --- | --- |
-| `pnpm test` | `@sheet/core` 단위 테스트 (Vitest) |
+| `pnpm test` | harness 테스트 + `@sheet/core` 단위 테스트 (Vitest) |
 | `pnpm typecheck` | 전 패키지 타입 검사 |
 | `pnpm lint` | ESLint (Next 규칙) |
 | `pnpm build` | 프로덕션 빌드 |
-| `pnpm check` | 구조·문서 계약 검사 (`scripts/check-structure.sh`) |
-| `pnpm e2e` | Playwright E2E. 실제 Chromium에서 편집, 여러 탭 공동 편집, AI 편집(가짜 응답) 시나리오를 돌린다. dev 서버(3100번 포트)를 스스로 띄운다. 처음 한 번은 `pnpm --filter @sheet/web exec playwright install chromium`이 필요하다 |
+| `pnpm structure:check` | 구조·문서·비밀 계약 검사 (`scripts/check-structure.mjs`, 정답은 `structure.config.mjs`) |
+| `pnpm test:harness` | 구조 검사 자체의 위반 탐지 회귀 (`tests/harness/`) |
+| `pnpm check` | 위 전부를 한 번에: 구조 검사 → 린트 → 타입 → 테스트(harness + core) → 빌드. 완료 판정과 CI가 쓰는 명령 |
+| `pnpm test:e2e` | Playwright E2E. 실제 Chromium에서 편집, 여러 탭 공동 편집, AI 편집(가짜 응답) 시나리오를 돌린다. dev 서버(3100번 포트)를 스스로 띄운다. 처음 한 번은 `pnpm --filter @sheet/web exec playwright install chromium`이 필요하다 |
 
-어떤 코드에 어떤 테스트가 필요한지는 `.codex/skills/test-policy/SKILL.md`에 정해 두었다.
+어떤 코드에 어떤 테스트가 필요한지는 `.codex/skills/sheet-testing/SKILL.md`에 정해 두었다.
 
 최종 결과는 core 단위 테스트 61건, Playwright E2E 65건 통과다. E2E로 재현할 수 없는 것(실제 한글 입력기, 엑셀·구글 시트·구글 문서에서 붙여넣기, 오래 가려 둔 탭, 실제 AI 응답, Safari)은 사람이 실제 Safari와 Chrome에서 확인했다. 시나리오와 확인 기록은 `docs/manual-scenarios.md`에 있다.
 

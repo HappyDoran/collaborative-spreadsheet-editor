@@ -9,7 +9,7 @@
 - **도구**: Claude Code (CLI). Codex도 같은 진입 문서(`AGENTS.md`)와 skill을 읽도록 구성했다. Claude Code 플러그인 ponytail(과잉 설계 억제 규칙)을 세션에 적용. 검증·확인에는 Playwright(자동 E2E와 화면 캡처), 사람의 실제 브라우저 확인(Safari·Chrome, 일부는 사람이 쓴 지시로 computer-use)을 썼다.
 - **리뷰 에이전트**: 구현한 에이전트와 별도의 하위 에이전트에게 리뷰를 맡겼다 — 배포 전 정확성 리뷰와 과잉 설계 리뷰(사례 17), 배포 후 기획·디자인·개발 세 관점 리뷰(사례 19·20). 리뷰 결과는 우선순위 하나로 합쳐 사람이 범위를 정했고, 리뷰 제안도 LLM 제안으로 보고 사람이 기각할 수 있게 했다.
 - **워크플로우**: 요구사항 문서(`docs/spec/requirements.md`)를 컨텍스트로 제공 → 사람이 스택·버전·패키지 경계를 지정 → Agent가 골격 생성 → 기능 구현 전에 Agent 작업 지원 체계(라우터·소유 문서·skill·구조 검사)를 세워 규약을 먼저 고정 → 단계(M1~M5, `docs/spec/gap-analysis.md`) 단위로 구현 위임 → 매 커밋 `pnpm test`·`typecheck`·`lint`·`check` → 다중 탭 수동 확인 결과를 피드백으로 재투입.
-- **에이전트 컨텍스트 세팅**: `AGENTS.md`(라우터, `CLAUDE.md`는 symlink) + `TECH_RULES.md`(상태 소유권·좌표·origin 기반 undo·AI 결과 비기록 규약과 금지 표) + `DESIGN.md`(결정 근거) + skill 3종(`layer-architecture`, `test-policy`, `git-commit`) + `scripts/check-structure.sh`(계층 import·테스트 배치·비밀·금칙어·문서 경로 검사). 의도: LLM이 자신 있게 틀리는 영역(좌표 off-by-one, 남의 변경까지 되돌리는 undo, 상태 공급원 중복)을 세션이 바뀌어도 같은 규약으로 막고, 작성 주체를 커밋 제목 태그로 남겨 이 리포트의 근거로 삼는다. 구조는 `docs/AI_AGENT_HARNESS.md`.
+- **에이전트 컨텍스트 세팅**: `AGENTS.md`(라우터, `CLAUDE.md`는 symlink) + `TECH_RULES.md`(상태 소유권·좌표·origin 기반 undo·AI 결과 비기록 규약과 금지 표) + `DESIGN.md`(결정 근거) + skill 3종(당시 이름 layer-architecture·test-policy·git-commit, 현재 `sheet-structure`·`sheet-testing`·`sheet-commit`) + 구조 검사 스크립트(당시 grep 기반 셸 스크립트, 현재 `scripts/check-structure.mjs` + `structure.config.mjs`. 계층 import·테스트 배치·비밀·금칙어·문서 경로 검사). 의도: LLM이 자신 있게 틀리는 영역(좌표 off-by-one, 남의 변경까지 되돌리는 undo, 상태 공급원 중복)을 세션이 바뀌어도 같은 규약으로 막고, 작성 주체를 커밋 제목 태그로 남겨 이 리포트의 근거로 삼는다. 구조는 `docs/AI_AGENT_HARNESS.md`.
 
 ## 2. 역할 구분
 
@@ -20,7 +20,7 @@
 | 스택·버전·패키지 경계 (`mise.toml`, 루트 `package.json`, `pnpm-workspace.yaml`) | 사람 결정 + LLM 작성 | Node 24.18.1·Next.js 15.5.16·React 19.2.8 고정, core/web 분리는 사람 지정. React는 생성기 기본값 19.1.0에서 19.2.8로 지정 |
 | `apps/web` 골격 | 생성기 + LLM 정리 | create-next-app 15.5.16 출력에서 템플릿 이미지·CSS 모듈 제거, `transpilePackages` 추가 |
 | `packages/sheet-core/src/address.ts`, `address.test.ts` | LLM 생성 | 0 기준 좌표·A1 변환·범위 정규화. 26진 경계(Z→AA, ZZ→AAA)와 잘못된 표기를 테스트로 고정 |
-| Agent 작업 지원 체계 (`AGENTS.md`, `TECH_RULES.md`, `DESIGN.md`, skill 3종, `scripts/check-structure.sh`, `docs/`) | 사람 설계 + LLM 본문 | 사람이 이 프로젝트용으로 구축한 체계 — 도구 중립 라우터, 사실 하나당 소유 문서 하나, 작업 유형별 skill, grep 기반 구조·문서 계약 검사. 구조·소유권·상태 소유권 3분할은 사람 지정, 본문은 LLM |
+| Agent 작업 지원 체계 (`AGENTS.md`, `TECH_RULES.md`, `DESIGN.md`, skill 3종, 구조 검사 스크립트(현재 `scripts/check-structure.mjs`), `docs/`) | 사람 설계 + LLM 본문 | 사람이 이 프로젝트용으로 구축한 체계 — 도구 중립 라우터, 사실 하나당 소유 문서 하나, 작업 유형별 skill, grep 기반 구조·문서 계약 검사. 구조·소유권·상태 소유권 3분할은 사람 지정, 본문은 LLM |
 | UX 기준·M1 범위 (엑셀 조작 관례, 복사·붙여넣기 포함) | 사람 결정 | 사람이 "사용자가 가장 많이 쓰는 표는 엑셀"이라는 기준과 복사·붙여넣기 포함을 결정. LLM은 키맵 표·하지 않을 것 목록·시각 토큰 초안 (`DESIGN.md` 7~10절) |
 | 문서 스키마(`"행:열"` 키), 고정 100×26 그리드 | LLM 제안 → 사람 승인 | 객체 통째 저장과 가상화를 대안으로 비교한 브리핑 후 결정. 처음의 셀별 중첩 맵은 빈 칸 동시 편집 결함으로 필드별 최상위 맵으로 바꿨다(사례 19) |
 | `packages/sheet-core/src/sheet.ts`, `clipboard.ts` + 테스트 | LLM 생성 | undo `captureTimeout: 0`, 붙여넣기의 단일 셀 채우기·시트 밖 잘림을 테스트로 고정. 두 `Y.Doc` 교환으로 "내 변경만 undo"와 값·서식 동시 병합 검증 |
@@ -50,12 +50,12 @@
 ### 사례 2 — 작성 주체 표기를 커밋 trailer에서 제목 태그로 (LLM 제안 기각, 사람 결정)
 - **무엇**: 착수 전 LLM은 역할 구분 근거로 커밋 trailer(`Authored-by: human | llm | llm+human`)를 제안했다.
 - **왜 기각했나**: trailer는 `git log --oneline`에 보이지 않아 집계에 별도 포맷이 필요하고, AI 도구가 자동으로 붙이는 trailer(`Co-Authored-By` 등)와 섞여 의미가 흐려진다.
-- **수정**: 제목 끝 `[llm]`/`[human]`/`[llm+human]` 태그로 표기하고 AI trailer는 금지 (`.codex/skills/git-commit/SKILL.md`).
+- **수정**: 제목 끝 `[llm]`/`[human]`/`[llm+human]` 태그로 표기하고 AI trailer는 금지 (`.codex/skills/sheet-commit/SKILL.md`).
 
 ### 사례 3 — 첫 골격 커밋이 단독으로 빌드되지 않음 (LLM 오류, 커밋 직후 발견)
 - **무엇**: 첫 커밋의 `apps/web/src/app/page.tsx`가 `@sheet/core`를 import하는데, core 패키지는 다음 커밋에 들어갔다. 검증은 작업 트리 전체에서 돌려 통과했지만 커밋 단위로는 빌드가 깨진다.
 - **어떻게 알았나**: 커밋 직후 `git status`에 `packages/`가 미추적으로 남은 것을 보고 stage 범위를 대조.
-- **처리**: 이력 재작성은 사람 승인 사항이라 바로 다음 커밋으로 core를 추가해 HEAD 기준 정합을 맞췄다. 교훈은 `git-commit` skill 절차 1(요청 작업에 속한 파일만 stage)을 의존 관계까지 포함해 확인하는 것.
+- **처리**: 이력 재작성은 사람 승인 사항이라 바로 다음 커밋으로 core를 추가해 HEAD 기준 정합을 맞췄다. 교훈은 `sheet-commit` skill 절차 2(요청 작업에 속한 파일만 stage)을 의존 관계까지 포함해 확인하는 것.
 
 ### 사례 4 — 활성 셀 입력칸이 클릭을 가로챔 (LLM 오류, 브라우저 시나리오로 발견)
 - **무엇**: 한글 IME 조합을 받으려고 활성 셀 위에 실제 `<input>`을 항상 띄웠는데, 준비 상태에서도 그 입력칸이 마우스 이벤트를 받았다. 이미 선택된 셀을 더블클릭해도 편집 모드로 들어가지 않는 결함 — 셀 판별을 `data-row` 속성으로 하는데 입력칸에는 속성이 없었다.

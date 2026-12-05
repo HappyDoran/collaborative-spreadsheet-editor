@@ -1,6 +1,7 @@
 {
   "name": "collaborative-spreadsheet-editor",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.34.6",
   "engines": {
     "node": "24.x"
@@ -9,11 +10,16 @@
     "dev": "pnpm --filter @sheet/web dev",
     "build": "pnpm --filter @sheet/web build",
     "start": "pnpm --filter @sheet/web start",
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "check": "scripts/check-structure.sh",
-    "e2e": "pnpm --filter @sheet/web e2e",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm test:harness && pnpm -r test",
+    "test:harness": "node --test tests/harness/*.test.mjs",
+    "test:e2e": "pnpm --filter @sheet/web e2e",
+    "structure:check": "node scripts/check-structure.mjs",
+    "check": "pnpm structure:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "prepare": "node scripts/install-hooks.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
   }
 }
