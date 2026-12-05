@@ -4,7 +4,8 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # 앱의 Playwright 1.58.2가 ubuntu 26.04(현재 ubuntu-latest)를 지원하지 않아 24.04로 고정한다. Playwright를 올리면 latest로 되돌린다.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
