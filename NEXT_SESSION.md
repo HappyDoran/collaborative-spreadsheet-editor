@@ -19,7 +19,6 @@ last_verified: 2026-12-06
 ### A. 사용자가 직접 확인 (화면·실제 계정·기기가 필요)
 
 1. 이 저장소의 다른 작업 사본이 있으면 그곳에서 `pnpm install`을 한 번 실행해 hooks와 루트 `typescript`(구조 검사가 씀)를 받는다. `git config core.hooksPath`가 `.githooks`이면 된다.
-2. GitHub Actions 첫 실행(검증 워크플로)이 통과하는지 저장소 Actions 탭에서 본다.
 
 ### B. 다음 세션에서 에이전트가 할 일
 
