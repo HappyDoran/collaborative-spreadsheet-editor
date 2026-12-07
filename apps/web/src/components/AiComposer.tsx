@@ -17,10 +17,11 @@ type Props = {
   draft: string;
   onDraftChange: (draft: string) => void;
   gridInputRef: RefObject<HTMLTextAreaElement | null>;
+  rateWait: boolean; // 분 한도 대기 중 — AiPanel이 매초 다시 계산해 풀리면 false로 다시 그린다
 };
 
 // AI 패널 아래쪽: 겹침 경고, 대상(선택 범위 / 시트 전체), 지시 입력, 모델, 보내기.
-export function AiComposer({ ai, others, draft, onDraftChange: setDraft, gridInputRef }: Props) {
+export function AiComposer({ ai, others, draft, onDraftChange: setDraft, gridInputRef, rateWait }: Props) {
   const { status, scope, scopeMode, model } = useAiStore(
     useShallow((s) => ({ status: s.status, scope: s.scope, scopeMode: s.scopeMode, model: s.model })),
   );
@@ -101,7 +102,7 @@ export function AiComposer({ ai, others, draft, onDraftChange: setDraft, gridInp
             </option>
           ))}
         </ModelSelect>
-        <Button type="submit" $primary disabled={!draft.trim() || status !== "idle"}>
+        <Button type="submit" $primary disabled={!draft.trim() || status !== "idle" || rateWait}>
           보내기
         </Button>
       </ComposerFoot>

@@ -163,6 +163,7 @@ export function AiPanel({ open, ai, staleCount, others, gridInputRef }: Props) {
           draft={draft}
           onDraftChange={setDraft}
           gridInputRef={gridInputRef}
+          rateWait={wait > 0}
         />
       </Panel>
     </Slot>
