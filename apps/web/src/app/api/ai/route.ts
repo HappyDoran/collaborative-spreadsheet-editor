@@ -86,6 +86,7 @@ async function* modelItems(body: AiRequestBody, signal: AbortSignal): AsyncGener
     prompt: buildPrompt(body),
     output: Output.array({ element: ITEM_SCHEMA }),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
+    maxRetries: 0, // 한도는 요청을 한 번 세므로 SDK 기본 재시도(2회)로 모델 호출이 세 배가 되지 않게 한다. 다시 시도는 사용자가 고른다
     abortSignal: signal, // 중지하면 OpenAI 호출까지 끊는다
     timeout: { firstChunkMs: SILENCE_MS, chunkMs: SILENCE_MS },
     providerOptions: { openai: { reasoningEffort: "low", reasoningSummary: null } },
