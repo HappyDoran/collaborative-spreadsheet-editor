@@ -1,6 +1,6 @@
 import { openai } from "@ai-sdk/openai";
 import { APICallError, Output, jsonSchema, streamText } from "ai";
-import { isValidScope, recentTurns, resolveModel, type AiErrorCode, type AiItem, type AiRequestBody, type AiStreamEvent } from "@sheet/core";
+import { createRateLimiter, isValidScope, parseLimit, recentTurns, resolveModel, type AiErrorCode, type AiItem, type AiRequestBody, type AiStreamEvent } from "@sheet/core";
 import { Failure, mockItems } from "./mock";
 import { SYSTEM_PROMPT, buildPrompt } from "./prompt";
 
@@ -16,6 +16,12 @@ const KEEPALIVE_MS = 5_000;
 
 export const maxDuration = 120;
 
+// 로그인 없는 공개 경로라 실제 모델 호출만 IP별로 센다(가짜 응답은 비용이 없어 빼고, 잘못된 요청은 모델까지 가지 않는다).
+const hitRateLimit = createRateLimiter([
+  { limit: parseLimit(process.env.AI_RATE_LIMIT_PER_MINUTE, 10), windowMs: 60_000 },
+  { limit: parseLimit(process.env.AI_RATE_LIMIT_PER_DAY, 200), windowMs: 24 * 60 * 60_000 },
+]);
+
 const ITEM_SCHEMA = jsonSchema<AiItem>({
   type: "object",
   properties: {
@@ -30,6 +36,15 @@ const ITEM_SCHEMA = jsonSchema<AiItem>({
 export async function POST(request: Request) {
   const body = await readBody(request);
   if (typeof body === "string") return ndjson([{ type: "error", code: body }], body === "too_large" ? 413 : 400);
+
+  if (!body.mock) {
+    const waitMs = hitRateLimit(clientIp(request), Date.now());
+    if (waitMs > 0) {
+      const response = ndjson([{ type: "error", code: "rate" }], 429);
+      response.headers.set("Retry-After", String(Math.ceil(waitMs / 1000)));
+      return response;
+    }
+  }
 
   const items = body.mock ? mockItems(body, request.signal) : modelItems(body, request.signal);
   const encoder = new TextEncoder();
@@ -94,6 +109,11 @@ async function readBody(request: Request): Promise<AiRequestBody | AiErrorCode> 
   const history = recentTurns(body.history);
   if (!history) return "invalid";
   return { ...body, history };
+}
+
+// 배포 플랫폼(Vercel)이 x-forwarded-for 맨 앞에 실제 접속 IP를 넣는다. 로그인·서버 세션이 없어 세션별 한도는 두지 않는다.
+function clientIp(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip") || "unknown";
 }
 
 function errorCode(error: unknown): AiErrorCode {

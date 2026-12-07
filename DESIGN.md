@@ -1,7 +1,7 @@
 ---
 title: 설계 판단 근거
 kind: design
-last_verified: 2026-12-05
+last_verified: 2026-12-07
 ---
 
 # 설계 판단 근거
@@ -140,6 +140,7 @@ Mac용 엑셀이 Cmd를 쓰므로 Ctrl과 Cmd를 모두 받는다.
 - OpenAI 직접 연결. AI SDK(`ai`) + `@ai-sdk/openai`, Responses API. 추론 강도 `low`(응답 속도 우선). 코드 특화 모델은 표 값 편집에 맞지 않아 범용 모델만 둔다.
 - 모델 선택 (사람 결정, 2026-10-03): 패널에서 빠르게(`gpt-5.4-nano`) / 기본(`gpt-5.4-mini`) / 꼼꼼하게(`gpt-5.4`) 중 고른다. 목록은 `packages/sheet-core/src/ai/models.ts` 한 곳이고, 서버는 목록 밖 이름을 기본 모델로 바꾼다 — 공개 링크에서 임의의 비싼 모델을 부르지 못하게. 생성 중에는 바꿀 수 없다. 탭에 기억한다.
 - 키: 과제 전용 Project, Restricted(Responses만 Write), 선불 소액·자동 충전 끔. 키는 서버 환경 변수 `OPENAI_API_KEY`로만 읽는다.
+- 호출 횟수 제한 (사람 결정, 2026-12-07): 로그인 없는 공개 경로라 반복 호출로 선불 잔액을 소진시킬 수 있다. `/api/ai`는 실제 모델 호출만 IP(`x-forwarded-for` 맨 앞)별로 분당 10회·하루 200회까지 받고 넘으면 429 + `Retry-After`와 오류 코드 `rate`를 보낸다(가짜 응답·잘못된 요청은 세지 않는다). 한도는 `AI_RATE_LIMIT_PER_MINUTE`·`AI_RATE_LIMIT_PER_DAY`로 바꾼다. 서버 인스턴스 메모리로 세므로 인스턴스가 늘면 한도도 느슨해진다 — 정확한 전역 한도가 필요해지면 공유 저장소(KV)로 옮긴다. 로그인·서버 세션이 없어 세션별 한도는 두지 않는다(탭의 참여자 정보는 클라이언트가 바꿀 수 있다).
 - 대안: Vercel AI Gateway·OpenRouter — 이 규모에서 비용 차이는 미미하고, 중간 경로 없이 한도를 Console에서 거는 쪽이 설명이 단순하다. Claude Code·Codex 구독은 API 결제와 별개라 비용상 이점이 없다.
 
 **응답 형식: 셀 단위 스트리밍**

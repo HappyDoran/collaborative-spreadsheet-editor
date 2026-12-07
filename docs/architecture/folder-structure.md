@@ -1,7 +1,7 @@
 ---
 title: 현재 폴더 구성 스냅샷
 kind: snapshot
-last_verified: 2026-12-06
+last_verified: 2026-12-07
 ---
 
 # 현재 폴더 구성 스냅샷
@@ -66,7 +66,9 @@ last_verified: 2026-12-06
 │           ├── context.ts            # AI에게 보낼 시트 내용(값 있는 셀만, 대상 먼저, 600셀 상한), 이전 대화 검증·축약(최근 6턴)
 │           ├── context.test.ts
 │           ├── models.ts             # 고를 수 있는 모델 목록·기본 모델, 목록 밖 이름을 기본으로(resolveModel)
-│           └── models.test.ts
+│           ├── models.test.ts
+│           ├── rateLimit.ts          # AI 호출 횟수 제한(키마다 고정 창, 분·하루 규칙), 환경 변수 한도 해석
+│           └── rateLimit.test.ts
 └── apps/web/                         # @sheet/web — Next.js 15.5 App Router
     ├── next.config.ts                # transpilePackages: @sheet/core, styled-components SWC
     ├── playwright.config.ts          # E2E: Chromium, 3100번 포트 dev 서버, 테스트마다 새 컨텍스트
