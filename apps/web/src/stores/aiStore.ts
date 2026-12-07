@@ -10,7 +10,7 @@ export type AiStatus = "idle" | "reading" | "streaming" | "review";
 
 export type AiMessage =
   | { id: number; role: "user" | "ai" | "notice"; text: string }
-  | { id: number; role: "error"; code: AiErrorCode };
+  | { id: number; role: "error"; code: AiErrorCode; retryAt?: number }; // retryAt: 이 시각(ms) 전에는 다시 시도를 막는다
 
 type AiState = {
   open: boolean;
@@ -62,7 +62,7 @@ export const useAiStore = create<AiState>()(
   ),
 );
 
-export function pushMessage(message: { role: "user" | "ai" | "notice"; text: string } | { role: "error"; code: AiErrorCode }) {
+export function pushMessage(message: { role: "user" | "ai" | "notice"; text: string } | { role: "error"; code: AiErrorCode; retryAt?: number }) {
   useAiStore.setState((s) => ({ messages: [...s.messages, { ...message, id: nextId(s.messages) } as AiMessage] }));
 }
 

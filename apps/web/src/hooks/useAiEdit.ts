@@ -102,7 +102,8 @@ export function useAiEdit(actions: SheetActions) {
                 else if (verdict.reason !== "unchanged") useAiStore.setState((s) => ({ excluded: s.excluded + 1 }));
               } else if (event.type === "done") finish();
               else if (!leaving.current) {
-                pushMessage({ role: "error", code: event.code });
+                const retryAt = "retryAfter" in event && event.retryAfter ? Date.now() + event.retryAfter * 1000 : undefined;
+                pushMessage({ role: "error", code: event.code, retryAt });
                 endRun();
               }
             },

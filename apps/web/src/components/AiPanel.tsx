@@ -60,6 +60,17 @@ export function AiPanel({ open, ai, staleCount, others, gridInputRef }: Props) {
   };
 
   const lastError = messages.at(-1)?.role === "error" ? messages.at(-1) : null;
+  // 분 한도(rate)는 서버가 알려 준 시각까지 다시 시도를 막는다 — 바로 누르면 또 429다. 남은 초를 버튼에 보인다.
+  const retryAt = lastError?.role === "error" ? lastError.retryAt : undefined;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!retryAt) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const stop = setTimeout(() => clearInterval(timer), retryAt - Date.now() + 1000);
+    return () => (clearInterval(timer), clearTimeout(stop));
+  }, [retryAt]);
+  const wait = retryAt ? Math.ceil((retryAt - now) / 1000) : 0;
   // 적용·버리기 뒤에는 시트로 돌아간다 — 바로 ⌘Z로 되돌리거나 이어서 편집할 수 있게
   const backToGrid = () => gridInputRef.current?.focus();
 
@@ -99,8 +110,8 @@ export function AiPanel({ open, ai, staleCount, others, gridInputRef }: Props) {
             <Message key={m.id} $role={m.role}>
               {m.role === "error" ? ERRORS[m.code].text : m.text}
               {m === lastError && status === "idle" && m.role === "error" && ERRORS[m.code].retry && (
-                <InlineButton type="button" onClick={ai.retry}>
-                  다시 시도
+                <InlineButton type="button" onClick={ai.retry} disabled={wait > 0}>
+                  {wait > 0 ? `${wait}초 뒤 다시 시도` : "다시 시도"}
                 </InlineButton>
               )}
             </Message>
@@ -349,6 +360,13 @@ const InlineButton = styled.button`
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
+  font-variant-numeric: tabular-nums;
+
+  &:disabled {
+    color: var(--ink-muted);
+    text-decoration: none;
+    cursor: default;
+  }
 `;
 
 const Summary = styled.div`
