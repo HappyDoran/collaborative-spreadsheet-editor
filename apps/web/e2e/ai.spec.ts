@@ -270,9 +270,13 @@ test("M3-26 분 한도(rate)는 Retry-After 동안 다시 시도를 막고, 헤�
   await input.fill("y");
   await input.press("Enter");
   await expect(input).toHaveValue("y");
+  // 보내기 버튼도 눌리는 것처럼 보이지 않는다
+  const sendButton = panel(page).getByRole("button", { name: "보내기" });
+  await expect(sendButton).toBeDisabled();
   await expect(panel(page).getByText("요청이 몰려 있어요.")).toHaveCount(1);
   await expect(retry).toBeEnabled({ timeout: 8_000 });
   await expect(retry).toHaveText("다시 시도");
+  await expect(sendButton).toBeEnabled();
 
   retryAfter = null;
   await retry.click();
