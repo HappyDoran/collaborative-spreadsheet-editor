@@ -1,6 +1,6 @@
 import { openai } from "@ai-sdk/openai";
 import { APICallError, Output, jsonSchema, streamText } from "ai";
-import { createRateLimiter, isValidScope, parseLimit, recentTurns, resolveModel, type AiErrorCode, type AiItem, type AiRequestBody, type AiStreamEvent } from "@sheet/core";
+import { createRateLimiter, isValidScope, parseLimit, rateKey, recentTurns, resolveModel, type AiErrorCode, type AiItem, type AiRequestBody, type AiStreamEvent } from "@sheet/core";
 import { Failure, mockItems } from "./mock";
 import { SYSTEM_PROMPT, buildPrompt } from "./prompt";
 
@@ -16,7 +16,8 @@ const KEEPALIVE_MS = 5_000;
 
 export const maxDuration = 120;
 
-// 로그인 없는 공개 경로라 실제 모델 호출만 IP별로 센다(가짜 응답은 비용이 없어 빼고, 잘못된 요청은 모델까지 가지 않는다).
+// 로그인 없는 공개 경로라 모델 호출 시도를 IP별로 센다. 가짜 응답·잘못된 요청·키 없음(config)은 세지 않고,
+// 모델까지 간 뒤의 실패(상위 오류·시간 초과·사용자 중단)는 센다 — 결과를 보고 되돌리지 않는 대가.
 const hitRateLimit = createRateLimiter([
   { limit: parseLimit(process.env.AI_RATE_LIMIT_PER_MINUTE, 10), windowMs: 60_000 },
   { limit: parseLimit(process.env.AI_RATE_LIMIT_PER_DAY, 200), windowMs: 24 * 60 * 60_000 },
@@ -37,10 +38,12 @@ export async function POST(request: Request) {
   const body = await readBody(request);
   if (typeof body === "string") return ndjson([{ type: "error", code: body }], body === "too_large" ? 413 : 400);
 
-  if (!body.mock) {
-    const waitMs = hitRateLimit(clientIp(request), Date.now());
+  const ip = clientIp(request);
+  if (!body.mock && process.env.OPENAI_API_KEY && ip) {
+    const waitMs = hitRateLimit(rateKey(ip), Date.now());
     if (waitMs > 0) {
-      const response = ndjson([{ type: "error", code: "rate" }], 429);
+      // 분 한도는 곧 풀려 다시 시도가 맞고, 하루 한도는 몇 시간을 기다려야 해 다시 시도를 내밀지 않는다
+      const response = ndjson([{ type: "error", code: waitMs > 60_000 ? "limited" : "rate" }], 429);
       response.headers.set("Retry-After", String(Math.ceil(waitMs / 1000)));
       return response;
     }
@@ -111,9 +114,11 @@ async function readBody(request: Request): Promise<AiRequestBody | AiErrorCode> 
   return { ...body, history };
 }
 
-// 배포 플랫폼(Vercel)이 x-forwarded-for 맨 앞에 실제 접속 IP를 넣는다. 로그인·서버 세션이 없어 세션별 한도는 두지 않는다.
+// Vercel 전제: 플랫폼이 x-forwarded-for 맨 앞을 실제 접속 IP로 덮어쓴다. 다른 곳에 배포하면 클라이언트가 이 헤더를 꾸며 한도를 피할 수 있다.
+// 헤더가 없으면(로컬 실행 등) 빈 값 — 모두가 키 하나를 나눠 쓰다 한 명 때문에 전원이 막히지 않게 세지 않는다.
+// 로그인·서버 세션이 없어 세션별 한도는 두지 않는다.
 function clientIp(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip") || "unknown";
+  return request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip") || "";
 }
 
 function errorCode(error: unknown): AiErrorCode {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRateLimiter, parseLimit } from "./rateLimit";
+import { createRateLimiter, parseLimit, rateKey } from "./rateLimit";
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
@@ -42,6 +42,28 @@ describe("createRateLimiter", () => {
     expect(hit("a", MIN)).toBe(0); // 하루 3번째
     expect(hit("a", 2 * MIN)).toBe(DAY - 2 * MIN); // 하루 한도
     expect(hit("a", DAY)).toBe(0);
+  });
+});
+
+describe("createRateLimiter 키 상한", () => {
+  it("키가 상한을 넘으면 가장 오래된 키부터 지운다 — 맵이 주소 수만큼 자라지 않는다", () => {
+    const hit = createRateLimiter([{ limit: 1, windowMs: DAY }], 2);
+    hit("a", 0);
+    hit("b", 1);
+    hit("c", 2); // a가 밀려난다
+    expect(hit("b", 3)).toBeGreaterThan(0);
+    expect(hit("c", 3)).toBeGreaterThan(0);
+    expect(hit("a", 3)).toBe(0); // 새로 센다
+  });
+});
+
+describe("rateKey", () => {
+  it("IPv4는 그대로, IPv6는 /64로 묶는다", () => {
+    expect(rateKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(rateKey("2001:db8:1:2:aaaa::1")).toBe("2001:db8:1:2::/64");
+    expect(rateKey("2001:0DB8:0001:0002:ffff:1:2:3")).toBe("2001:db8:1:2::/64");
+    expect(rateKey("2001:db8::5")).toBe("2001:db8:0:0::/64");
+    expect(rateKey("::1")).toBe("0:0:0:0::/64");
   });
 });
 
