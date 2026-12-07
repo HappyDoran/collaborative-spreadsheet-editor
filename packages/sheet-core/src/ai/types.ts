@@ -12,7 +12,8 @@ export type AiErrorCode =
   | "network" // 브라우저 ↔ 서버 연결 끊김
   | "timeout" // 일정 시간 아무것도 오지 않음
   | "invalid" // 모델이 형식에 맞지 않게 답함
-  | "rate" // 요청이 몰림
+  | "rate" // 요청이 몰림(OpenAI 쪽, 또는 이 서버의 분당 한도 — 곧 풀린다)
+  | "limited" // 이 서버의 IP별 하루 한도 도달 — 다시 시도해도 곧 풀리지 않는다
   | "too_large" // 요청 크기 상한 초과
   | "quota" // 사용 한도(선불 크레딧) 소진
   | "config" // 키 없음·권한 부족

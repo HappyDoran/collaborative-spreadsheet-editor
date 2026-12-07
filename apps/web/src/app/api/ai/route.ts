@@ -1,6 +1,6 @@
 import { openai } from "@ai-sdk/openai";
 import { APICallError, Output, jsonSchema, streamText } from "ai";
-import { isValidScope, recentTurns, resolveModel, type AiErrorCode, type AiItem, type AiRequestBody, type AiStreamEvent } from "@sheet/core";
+import { createRateLimiter, isValidScope, parseLimit, rateKey, recentTurns, resolveModel, type AiErrorCode, type AiItem, type AiRequestBody, type AiStreamEvent } from "@sheet/core";
 import { Failure, mockItems } from "./mock";
 import { SYSTEM_PROMPT, buildPrompt } from "./prompt";
 
@@ -16,6 +16,17 @@ const KEEPALIVE_MS = 5_000;
 
 export const maxDuration = 120;
 
+// 로그인 없는 공개 경로라 모델 호출 시도를 IP별로 센다. 가짜 응답·잘못된 요청·키 없음(config)은 세지 않고,
+// 모델까지 간 뒤의 실패(상위 오류·시간 초과·사용자 중단)는 센다 — 결과를 보고 되돌리지 않는 대가.
+// Vercel에서만 센다(VERCEL=1): 플랫폼이 x-forwarded-for 맨 앞을 실제 접속 IP로 덮어쓴다. 그 밖에서는 Next가 이 헤더를
+// 소켓 주소(로컬 ::1, 프록시 뒤면 프록시 주소)로 채워 모두가 키 하나를 나눠 쓰다 전원이 막히거나, 클라이언트가 헤더를 꾸밀 수 있다.
+// 로그인·서버 세션이 없어 세션별 한도는 두지 않는다.
+const DAY_RULE = { limit: parseLimit(process.env.AI_RATE_LIMIT_PER_DAY, 200), windowMs: 24 * 60 * 60_000 };
+const hitRateLimit = createRateLimiter([
+  { limit: parseLimit(process.env.AI_RATE_LIMIT_PER_MINUTE, 10), windowMs: 60_000 },
+  DAY_RULE,
+]);
+
 const ITEM_SCHEMA = jsonSchema<AiItem>({
   type: "object",
   properties: {
@@ -30,6 +41,17 @@ const ITEM_SCHEMA = jsonSchema<AiItem>({
 export async function POST(request: Request) {
   const body = await readBody(request);
   if (typeof body === "string") return ndjson([{ type: "error", code: body }], body === "too_large" ? 413 : 400);
+
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  if (!body.mock && process.env.OPENAI_API_KEY && process.env.VERCEL && ip) {
+    const blocked = hitRateLimit(rateKey(ip), Date.now());
+    if (blocked) {
+      // 분 한도는 곧 풀려 다시 시도가 맞고, 하루 한도는 몇 시간을 기다려야 해 다시 시도를 내밀지 않는다
+      const response = ndjson([{ type: "error", code: blocked.rule === DAY_RULE ? "limited" : "rate" }], 429);
+      response.headers.set("Retry-After", String(Math.ceil(blocked.waitMs / 1000)));
+      return response;
+    }
+  }
 
   const items = body.mock ? mockItems(body, request.signal) : modelItems(body, request.signal);
   const encoder = new TextEncoder();

@@ -17,6 +17,7 @@ const ERRORS: Record<AiErrorCode, { text: string; retry: boolean }> = {
   rate: { text: "요청이 몰려 있어요. 잠시 뒤 다시 시도해 주세요.", retry: true },
   upstream: { text: "AI 서비스에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.", retry: true },
   too_large: { text: "요청이 너무 커요. 지시를 줄이거나 대상 범위를 좁혀 주세요.", retry: false },
+  limited: { text: "하루 동안 쓸 수 있는 AI 요청 횟수를 다 썼어요. 시트 편집은 계속할 수 있어요.", retry: false },
   quota: { text: "지금은 AI를 쓸 수 없어요(사용 한도 도달). 시트 편집은 계속할 수 있어요.", retry: false },
   config: { text: "AI 연결 설정에 문제가 있어요. 시트 편집은 계속할 수 있어요.", retry: false },
 };
