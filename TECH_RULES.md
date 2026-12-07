@@ -1,7 +1,7 @@
 ---
 title: 기술 스택과 구현 규칙
 kind: rule
-last_verified: 2026-12-05
+last_verified: 2026-12-07
 ---
 
 # 기술 스택 및 구현 규칙
@@ -71,7 +71,7 @@ last_verified: 2026-12-05
 배치 규칙과 허용 의존 방향은 `.codex/skills/sheet-structure/SKILL.md`, 채택 근거는 `DESIGN.md`가 소유한다. 여기서는 상위 원칙만 못박는다:
 
 ```
-@sheet/core (순수 도메인: 주소·범위, 문서 스키마·연산, undo 정책, AI 제안 diff·충돌 판정)
+@sheet/core (순수 도메인: 주소·범위, 문서 스키마·연산, undo 정책, AI 제안 diff·충돌 판정, AI 호출 횟수 계산)
       ▲
       │ import
 apps/web/src/collab   (Y.Doc ↔ BroadcastChannel·IndexedDB·awareness, React 모름)
@@ -82,6 +82,7 @@ apps/web/src/app      (라우트, api/ 서버 라우트)
 ```
 
 - core는 React·Next·브라우저 전역을 모른다. node 환경 Vitest에서 그대로 실행된다.
+- core는 시계·환경 변수·네트워크를 직접 읽지 않는다. AI 호출 횟수 계산(`packages/sheet-core/src/ai/rateLimit.ts`)처럼 상태를 갖는 계산은 시간·한도를 인자로 받고, 인스턴스는 서버 라우트가 만들어 가진다 — 단위 테스트는 core에만 두기 때문이다(`structure.config.mjs`).
 - UI는 `yjs`를 직접 import하지 않는다. 읽기는 hooks, 쓰기는 core 연산을 거친다.
 
 | workspace | 책임 | 허용하는 내부 의존 |

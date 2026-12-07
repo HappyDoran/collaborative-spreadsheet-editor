@@ -6,13 +6,15 @@ export interface RateRule {
   windowMs: number;
 }
 
-// 허용이면 0, 초과면 다시 시도할 수 있을 때까지 남은 ms. 초과한 호출은 세지 않는다.
+// 허용이면 null, 초과면 가장 오래 기다려야 하는 규칙과 남은 ms. 초과한 호출은 세지 않는다.
+// ponytail: 맵이 아직 창이 살아 있는 키로 가득 차도 가장 오래된 키를 밀어낸다 — 주소를 많이 가진 쪽(IPv6 /48 등)은
+// 자기 하루 횟수를 초기화할 수 있다. 막아야 하면 공유 저장소로 옮길 때 함께 푼다.
 // 창마다 키는 maxKeys개까지 — 새 창은 지우고 다시 넣어 Map이 창 시작 순서를 지키므로, 앞에서부터 지난 창을 지우고
 // 그래도 넘치면 가장 오래된 키를 지운다(그 키의 횟수가 초기화되는 대가로 메모리·CPU가 주소 수에 묶이지 않는다).
 export function createRateLimiter(rules: RateRule[], maxKeys = 10_000) {
   const windows = rules.map((rule) => ({ rule, map: new Map<string, { start: number; count: number }>() }));
-  return function hit(key: string, now: number): number {
-    let wait = 0;
+  return function hit(key: string, now: number): { rule: RateRule; waitMs: number } | null {
+    let blocked: { rule: RateRule; waitMs: number } | null = null;
     const current = windows.map(({ rule, map }) => {
       let w = map.get(key);
       if (!w || now - w.start >= rule.windowMs) {
@@ -24,11 +26,12 @@ export function createRateLimiter(rules: RateRule[], maxKeys = 10_000) {
           map.delete(k);
         }
       }
-      if (w.count >= rule.limit) wait = Math.max(wait, w.start + rule.windowMs - now);
+      const waitMs = w.start + rule.windowMs - now;
+      if (w.count >= rule.limit && waitMs > (blocked?.waitMs ?? 0)) blocked = { rule, waitMs };
       return w;
     });
-    if (wait === 0) for (const w of current) w.count++;
-    return wait;
+    if (!blocked) for (const w of current) w.count++;
+    return blocked;
   };
 }
 
