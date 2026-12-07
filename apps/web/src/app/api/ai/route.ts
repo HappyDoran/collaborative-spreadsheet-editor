@@ -121,8 +121,7 @@ async function readBody(request: Request): Promise<AiRequestBody | AiErrorCode> 
 
 function errorCode(error: unknown): AiErrorCode {
   if (error instanceof Failure) return error.code;
-  // 재시도 끝에 실패하면 마지막 오류가 감싸여 온다
-  const cause = (error as { lastError?: unknown })?.lastError ?? error;
+  const cause = error; // maxRetries: 0이라 RetryError로 감싸이지 않는다
   if (APICallError.isInstance(cause)) {
     const body = cause.responseBody ?? "";
     if (cause.statusCode === 401 || cause.statusCode === 403) return "config";
