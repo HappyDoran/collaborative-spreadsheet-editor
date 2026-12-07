@@ -66,9 +66,11 @@ export function AiPanel({ open, ai, staleCount, others, gridInputRef }: Props) {
   useEffect(() => {
     if (!retryAt) return;
     setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    const stop = setTimeout(() => clearInterval(timer), retryAt - Date.now() + 1000);
-    return () => (clearInterval(timer), clearTimeout(stop));
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= retryAt) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
   }, [retryAt]);
   const wait = retryAt ? Math.ceil((retryAt - now) / 1000) : 0;
   // 적용·버리기 뒤에는 시트로 돌아간다 — 바로 ⌘Z로 되돌리거나 이어서 편집할 수 있게
@@ -111,7 +113,8 @@ export function AiPanel({ open, ai, staleCount, others, gridInputRef }: Props) {
               {m.role === "error" ? ERRORS[m.code].text : m.text}
               {m === lastError && status === "idle" && m.role === "error" && ERRORS[m.code].retry && (
                 <InlineButton type="button" onClick={ai.retry} disabled={wait > 0}>
-                  {wait > 0 ? `${wait}초 뒤 다시 시도` : "다시 시도"}
+                  {/* 남은 초는 aria-live 안에서 매초 바뀌므로 스크린 리더에는 숨긴다 */}
+                  {wait > 0 && <span aria-hidden>{wait}초 뒤 </span>}다시 시도
                 </InlineButton>
               )}
             </Message>

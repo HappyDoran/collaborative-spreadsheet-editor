@@ -251,7 +251,7 @@ test("M3-22 플랫폼 오류 페이지(504 HTML)는 연결 끊김이 아니라 A
 
 test("M3-26 분 한도(rate)는 Retry-After 동안 다시 시도를 막고, 헤더 없는 rate(상위 429)는 바로 허용", async ({ context }) => {
   const page = await openSheet(context);
-  let retryAfter: string | null = "2";
+  let retryAfter: string | null = "4";
   await page.route("**/api/ai", (route) =>
     route.fulfill({
       status: 429,
@@ -265,7 +265,13 @@ test("M3-26 분 한도(rate)는 Retry-After 동안 다시 시도를 막고, 헤�
   const retry = panel(page).getByRole("button", { name: "다시 시도" });
   await expect(retry).toBeDisabled();
   await expect(retry).toContainText("초 뒤 다시 시도");
-  await expect(retry).toBeEnabled({ timeout: 5_000 });
+  // 그동안 입력창 Enter로도 보내지 않고, 지시는 남긴다
+  const input = page.getByLabel("AI에게 할 일");
+  await input.fill("y");
+  await input.press("Enter");
+  await expect(input).toHaveValue("y");
+  await expect(panel(page).getByText("요청이 몰려 있어요.")).toHaveCount(1);
+  await expect(retry).toBeEnabled({ timeout: 8_000 });
   await expect(retry).toHaveText("다시 시도");
 
   retryAfter = null;

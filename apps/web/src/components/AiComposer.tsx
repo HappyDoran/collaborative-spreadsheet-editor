@@ -6,7 +6,7 @@ import styled from "styled-components";
 import { useShallow } from "zustand/react/shallow";
 import type { AiCommands } from "@/hooks/useAiEdit";
 import type { Participant } from "@/hooks/usePresence";
-import { useAiStore } from "@/stores/aiStore";
+import { rateLimited, useAiStore } from "@/stores/aiStore";
 import { useSelectionStore } from "@/stores/selectionStore";
 
 const scopeLabel = (scope: AiScope) => (scope ? `${toA1(scope.start)}:${toA1(scope.end)}` : "시트 전체");
@@ -32,7 +32,7 @@ export function AiComposer({ ai, others, draft, onDraftChange: setDraft, gridInp
   const first = overlapping[0];
 
   const send = () => {
-    if (status !== "idle") return; // 빈 지시는 ai.send가 거른다
+    if (status !== "idle" || rateLimited()) return; // 빈 지시는 ai.send가 거른다. 분 한도 동안은 지시를 지우지 않고 남긴다
     void ai.send(draft);
     setDraft("");
   };
