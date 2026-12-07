@@ -3,7 +3,7 @@
 import { cellKey, isCovered, isOneCell, judgeEdit, sheetContext, staleEdits, type AiScope, type CellAddress, type CellRange, type ProposedEdit } from "@sheet/core";
 import { useEffect, useMemo, useRef } from "react";
 import { AbortedByUser, streamAiEdit } from "@/ai/streamAiEdit";
-import { appendAiText, endRun, pushMessage, useAiStore } from "@/stores/aiStore";
+import { appendAiText, endRun, pushMessage, rateLimited, useAiStore } from "@/stores/aiStore";
 import { selectedRange, useSelectionStore } from "@/stores/selectionStore";
 import type { SheetActions } from "./useSheet";
 
@@ -67,7 +67,7 @@ export function useAiEdit(actions: SheetActions) {
     // scope를 주면(다시 시도) 그 범위로, 아니면 지금 선택으로 정한다
     const send = async (input: string, scope = resolveScope(state().scopeMode, actions.merges())) => {
       const instruction = input.trim();
-      if (!instruction || state().status !== "idle") return;
+      if (!instruction || state().status !== "idle" || rateLimited()) return;
       // 요청 순간의 값을 컨텍스트를 만들며 함께 기록한다 — AI가 보고 계산한 값이자
       // X1(원래 값이 바뀜) 판정의 기준 (DESIGN.md 15절). 빈 칸은 기록하지 않으므로 없으면 "".
       const snapshot = new Map<string, string>();
@@ -102,7 +102,8 @@ export function useAiEdit(actions: SheetActions) {
                 else if (verdict.reason !== "unchanged") useAiStore.setState((s) => ({ excluded: s.excluded + 1 }));
               } else if (event.type === "done") finish();
               else if (!leaving.current) {
-                pushMessage({ role: "error", code: event.code });
+                const retryAt = "retryAfter" in event && event.retryAfter ? Date.now() + event.retryAfter * 1000 : undefined;
+                pushMessage({ role: "error", code: event.code, retryAt });
                 endRun();
               }
             },

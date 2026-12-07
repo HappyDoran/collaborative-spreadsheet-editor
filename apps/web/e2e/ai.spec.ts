@@ -249,6 +249,38 @@ test("M3-22 플랫폼 오류 페이지(504 HTML)는 연결 끊김이 아니라 A
   await expect(panel(page)).toContainText("AI 서비스에 문제가 생겼어요.");
 });
 
+test("M3-26 분 한도(rate)는 Retry-After 동안 다시 시도를 막고, 헤더 없는 rate(상위 429)는 바로 허용", async ({ context }) => {
+  const page = await openSheet(context);
+  let retryAfter: string | null = "4";
+  await page.route("**/api/ai", (route) =>
+    route.fulfill({
+      status: 429,
+      contentType: "application/x-ndjson",
+      headers: retryAfter ? { "Retry-After": retryAfter } : {},
+      body: `${JSON.stringify({ type: "error", code: "rate" })}\n`,
+    }),
+  );
+  await seed(page);
+  await ask(page, "x");
+  const retry = panel(page).getByRole("button", { name: "다시 시도" });
+  await expect(retry).toBeDisabled();
+  await expect(retry).toContainText("초 뒤 다시 시도");
+  // 그동안 입력창 Enter로도 보내지 않고, 지시는 남긴다
+  const input = page.getByLabel("AI에게 할 일");
+  await input.fill("y");
+  await input.press("Enter");
+  await expect(input).toHaveValue("y");
+  await expect(panel(page).getByText("요청이 몰려 있어요.")).toHaveCount(1);
+  await expect(retry).toBeEnabled({ timeout: 8_000 });
+  await expect(retry).toHaveText("다시 시도");
+
+  retryAfter = null;
+  await retry.click();
+  await expect(panel(page).getByText("요청이 몰려 있어요.")).toHaveCount(2);
+  await expect(retry).toHaveText("다시 시도");
+  await expect(retry).toBeEnabled();
+});
+
 test("M3-23 서버는 시트 밖 대상 범위를 거절한다 (요청 본문은 신뢰 경계 밖)", async ({ page }) => {
   const response = await page.request.post("/api/ai", {
     data: { instruction: "x", context: "", mock: true, scope: { start: { row: 0, col: 0 }, end: { row: 1e9, col: 1e6 } } },

@@ -10,7 +10,7 @@ export type AiStatus = "idle" | "reading" | "streaming" | "review";
 
 export type AiMessage =
   | { id: number; role: "user" | "ai" | "notice"; text: string }
-  | { id: number; role: "error"; code: AiErrorCode };
+  | { id: number; role: "error"; code: AiErrorCode; retryAt?: number }; // retryAt: 이 시각(ms) 전에는 다시 시도를 막는다
 
 type AiState = {
   open: boolean;
@@ -62,8 +62,14 @@ export const useAiStore = create<AiState>()(
   ),
 );
 
-export function pushMessage(message: { role: "user" | "ai" | "notice"; text: string } | { role: "error"; code: AiErrorCode }) {
+export function pushMessage(message: { role: "user" | "ai" | "notice"; text: string } | { role: "error"; code: AiErrorCode; retryAt?: number }) {
   useAiStore.setState((s) => ({ messages: [...s.messages, { ...message, id: nextId(s.messages) } as AiMessage] }));
+}
+
+// 마지막 오류가 분 한도(rate)면 서버가 알려 준 시각까지 새 요청을 막는다 — 바로 보내면 또 429다
+export function rateLimited() {
+  const last = useAiStore.getState().messages.at(-1);
+  return last?.role === "error" && (last.retryAt ?? 0) > Date.now();
 }
 
 // 생성 중 AI 설명이 이어서 오면 마지막 AI 말풍선에 붙인다
