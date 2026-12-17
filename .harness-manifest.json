@@ -1,10 +1,36 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
+  "modules": [
+    "core",
+    "spec/given",
+    "spec/common",
+    "team/solo"
+  ],
+  "vars": {
+    "SLUG": "sheet",
+    "REQ_DOC": "docs/spec/requirements.md"
+  },
   "files": {
+    "scripts/check-structure.mjs": "66aef4a6d57cfb27bbd1a5095681f8ab44817c7b6127b2fdff367834d75513c8",
+    "scripts/check-commit.mjs": "50f0bcc5a8174a5def1710927373115740e63a45cc8ed6450245ee5330644869",
     "scripts/check-secrets.mjs": "346170dbeea71403a361df8882018e3e79d3f20ea926a0986e0bf2871f3e7894",
     "scripts/install-hooks.mjs": "542cfd575aaeed76dea054c19bb68430cb28de360de4e1d2214dd8c4d1f075ef",
+    ".githooks/pre-commit": "fd7dcb214d69ddaed8ce4a5a7f0de61c2846421fd564f790177b4abd292f0b04",
     ".githooks/commit-msg": "355a643f64164cf6d1353d1f1f69c7b36a694887008908fcb29a89f678b38b30",
+    "tests/harness/structure.test.mjs": "d388ac9943333ddabba9bff86647bd920626d85dbdc4a82de8fd4684a453de9b",
     "tests/harness/secrets.test.mjs": "2e1b5df6da72ce7847c364d7a228b9f20fe6e9f51c8da5920adf8db0a3fe02a9",
-    ".githooks/pre-commit": "fd7dcb214d69ddaed8ce4a5a7f0de61c2846421fd564f790177b4abd292f0b04"
+    ".codex/skills/sheet-commit/SKILL.md": "70d0966e8d06f379f96d5d86041a4ab895ad2bd2e2136166b802e6c57234df25",
+    ".codex/skills/sheet-doc-policy/SKILL.md": "2e7ebea4e32dff805886423f701e7cc5c13b54592ea5386b4e6f0465737f7537",
+    ".codex/skills/sheet-review/SKILL.md": "bddf045a6a7598c8557dc7f72d8458ffd68343bd0fdc23fda036f28f32f7f875",
+    ".codex/skills/sheet-structure/SKILL.md": "1edd506c4512a677c14b6cdb92d5de9c98c3e5cde6aef5d5afcfa1c36abae545",
+    ".codex/skills/sheet-testing/SKILL.md": "28266da39bc50ac0b266492fc6a9525cb5d7718b56c591bf40fdcba51d35099f",
+    ".codex/skills/sheet-spec-intake/SKILL.md": "bfdf1eab203923bd5df3729dad3bca20f1affb93e76c10b5c0d0c57fe2e1cb18",
+    ".codex/skills/sheet-backlog/SKILL.md": "def1befbe8ca4cb0a4ebf8ffdeb58ef1e5d21f9b10d1636555ad95d4c057e2b5",
+    ".codex/skills/sheet-parallel/SKILL.md": "e674243a11aaaaee286755d4edf7480327867b97d3838fc86cffef7e4d006d0b",
+    ".codex/agents/sheet-backend.md": "a7ce4aa4aab000fc46934b1cc2bd3e1f4b908d96f9c18a53a6ea1222391a0afa",
+    ".codex/agents/sheet-designer.md": "96a8543efee251d49306f0508a6ee5c93d22eb872a49e6243a9d5cf6b64c3d42",
+    ".codex/agents/sheet-frontend.md": "abe05f29a5c3ada888e5e404aff52c1368709e7d11d0e85e2fb9814418e82fb9",
+    ".codex/agents/sheet-planner.md": "a109dac3908af30a73848a07151db687e437831161b737a4aae477b7f5b97cd7",
+    ".codex/agents/sheet-prompt-engineer.md": "f29dd1239596e3792e6df637b0799c99751e50dcb6e9ce4ff7a96356f05a7a60"
   }
 }
